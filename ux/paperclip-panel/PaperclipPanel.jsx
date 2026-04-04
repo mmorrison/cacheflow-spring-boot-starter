@@ -38,6 +38,8 @@ export default function PaperclipPanel({ initialTasks = [] }) {
     setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, status: 'cancelled' } : t)))
   }
 
+  const todayStr = new Date().toISOString().slice(0, 10)
+
   return (
     <section aria-label="Paperclip tasks panel" style={styles.panel}>
       <h2 style={styles.title}>Paperclip Tasks</h2>
@@ -47,12 +49,15 @@ export default function PaperclipPanel({ initialTasks = [] }) {
             <th style={styles.th}>Task</th>
             <th style={styles.th}>Status</th>
             <th style={styles.th}>Priority</th>
+            <th style={styles.th}>Owner</th>
+            <th style={styles.th}>Due</th>
             <th style={styles.th}>Actions</th>
           </tr>
         </thead>
         <tbody>
           {tasks.map((t) => {
             const s = statusLabel(t.status)
+            const isOverdue = t.due && t.due < todayStr && t.status !== 'completed' && t.status !== 'cancelled'
             return (
               <tr key={t.id}>
                 <td style={styles.td}>{t.name}</td>
@@ -60,6 +65,9 @@ export default function PaperclipPanel({ initialTasks = [] }) {
                   <span style={{...styles.badge, background: s.color, color: '#fff'}} aria-label={`status-${t.status}`}>
                     {s.text}
                   </span>
+                  {isOverdue ? (
+                    <span style={{...styles.badge, background: '#f87171', marginLeft: 6}} aria-label={`overdue-${t.id}`}>Overdue</span>
+                  ) : null}
                 </td>
                 <td style={styles.td}>{t.priority}</td>
                 <td style={styles.td}>
@@ -71,13 +79,18 @@ export default function PaperclipPanel({ initialTasks = [] }) {
                   </button>
                 </td>
                 <td style={styles.td}>
-                  <input
-                    placeholder="Owner"
+                  <select
                     value={t.owner || ''}
                     onChange={(e) => setTasks((ts) => ts.map((x) => x.id === t.id ? { ...x, owner: e.target.value } : x))}
-                    style={styles.input}
                     aria-label={`owner-${t.id}`}
-                  />
+                    style={styles.input}
+                  >
+                    <option value="">Unassigned</option>
+                    <option value="Alex">Alex</option>
+                    <option value="Sam">Sam</option>
+                    <option value="Jordan">Jordan</option>
+                    <option value="Taylor">Taylor</option>
+                  </select>
                 </td>
                 <td style={styles.td}>
                   <input

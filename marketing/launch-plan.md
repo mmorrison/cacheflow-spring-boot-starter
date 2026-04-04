@@ -13,10 +13,10 @@ This document outlines the phased rollout and promotional activities for the lau
 - **Feedback Loop**: Adjust channel structure and rules based on early feedback.
 - **Internal Testing**: Send a test version of Edition #1 to the team for review.
 
-## Phase 3: Public Launch (Day 11)
-- **Landing Page Update**: Add "Join Discord" and "Subscribe to Newsletter" CTAs to the main landing page.
-- **Social Media Announcement**: Post launch announcement on X/Twitter and Reddit.
-- **Edition #1 Launch**: Send the first edition of the "Week in Review" newsletter.
+## Phase 3: Public Launch (Day 11 - April 4, 2026)
+- [x] **Landing Page Update**: Add "Join Discord" and "Subscribe to Newsletter" CTAs to the main landing page.
+- [ ] **Social Media Announcement**: Post launch announcement on X/Twitter and Reddit.
+- [ ] **Edition #1 Launch**: Send the first edition of the "Week in Review" newsletter.
 
 ## Phase 4: Post-Launch & Momentum (Day 12+)
 - **Welcome Campaign**: Daily welcome messages and engagement prompts in Discord.

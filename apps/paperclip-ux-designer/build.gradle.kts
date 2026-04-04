@@ -18,3 +18,13 @@ dependencies {
 tasks.test {
   useJUnitPlatform()
 }
+
+// Lightweight CLI runner for UXDesigner
+import org.gradle.api.tasks.JavaExec
+val runUXDesigner by tasks.registering(JavaExec::class) {
+  group = "UX"
+  description = "Run the UXDesigner CLI with a sample story"
+  main = "uxdes.UXDesignerRunnerKt"
+  classpath = sourceSets["main"].runtimeClasspath
+  args = listOf("Demo story: verify end-to-end planning via CLI")
+}

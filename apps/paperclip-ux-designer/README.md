@@ -8,3 +8,8 @@ Usage (conceptual):
 - The returned list describes the high-level steps to convert the story into UX tasks.
 
 Note: This is intentionally lightweight and designed for quick review and extension.
+
+CLI Usage:
+- Build the module and run the UXDesignerRunner with a story string as arguments.
+- Example: java -jar <jar-for-module> <story-text>
+- The CLI prints a human-readable plan and the derived Paperclip tasks.
