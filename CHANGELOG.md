@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Content Engine Curation**:
+    - Redis-buffered curation signals using atomic `HINCRBY` increments.
+    - Periodic flush task to persist signals from Redis to PostgreSQL with race-condition safety (Lua).
+    - Time-decay ranking algorithm (Hacker News style) for feed freshness.
+    - Automated tests for curation and ranking logic.
+
 ## [0.2.0-beta] - 2026-01-12
 
 ### Added

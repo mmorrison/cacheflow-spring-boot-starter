@@ -16,31 +16,42 @@ from sqlalchemy import select, update, func
 def flush_curation_signals():
     """
     Periodically flushes curation signal increments from Redis to PostgreSQL.
+    Uses an atomic Lua script to fetch and clear increments to avoid race conditions.
     """
     db = SessionLocal()
+    # Lua script to atomically fetch HGETALL and then DEL the key
+    get_and_del_script = """
+    local data = redis.call('HGETALL', KEYS[1])
+    if #data > 0 then
+        redis.call('DEL', KEYS[1])
+        return data
+    else
+        return nil
+    end
+    """
+    lua_fetch_and_clear = redis_client.register_script(get_and_del_script)
+    
     try:
-        # Scan for all curation signal keys
-        keys = redis_client.keys("curation:item:*:signals")
-        if not keys:
-            return
-
-        print(f"Flushing curation signals for {len(keys)} items...")
-
-        for key in keys:
+        # Use scan_iter for scalability instead of keys()
+        keys_count = 0
+        flushed_count = 0
+        
+        for key in redis_client.scan_iter("curation:item:*:signals"):
+            keys_count += 1
             # Extract item_id from key "curation:item:{uuid}:signals"
             parts = key.split(":")
             if len(parts) < 3:
                 continue
             item_id = parts[2]
 
-            # Get and atomic-clear increments from Redis (using a transaction-like approach or just clearing after fetch)
-            # Since we use HINCRBY, we can fetch all and then delete. 
-            # Risk: increments during fetch and delete are lost. 
-            # Better: use HGETALL and then HDEL for the specific fields, or just DEL the whole key if we don't care about race during flush.
-            # Given the scale, we'll fetch and delete.
-            signals = redis_client.hgetall(key)
-            if not signals:
+            # Atomic fetch and clear
+            # Lua returns HGETALL as a list of [field, value, field, value, ...]
+            raw_data = lua_fetch_and_clear(keys=[key])
+            if not raw_data:
                 continue
+            
+            # Convert list to dict
+            signals = {raw_data[i]: raw_data[i+1] for i in range(0, len(raw_data), 2)}
 
             upvote_inc = int(signals.get("upvotes", 0))
             downvote_inc = int(signals.get("downvotes", 0))
@@ -49,7 +60,6 @@ def flush_curation_signals():
                 continue
 
             # Update PostgreSQL JSONB column
-            # Use SQLAlchemy's func.jsonb_set or fetch and update
             item = db.get(ContentItem, item_id)
             if item:
                 current_signals = item.curation_signals or {"upvotes": 0, "downvotes": 0}
@@ -59,12 +69,11 @@ def flush_curation_signals():
                 # Assign back to trigger SQLAlchemy's change tracking for JSONB
                 item.curation_signals = dict(current_signals)
                 db.add(item)
-                
-                # Clear the Redis key after successful update
-                redis_client.delete(key)
+                flushed_count += 1
 
         db.commit()
-        print("Curation signals flush completed successfully.")
+        if keys_count > 0:
+            print(f"Curation signals flush completed. Processed {keys_count} keys, updated {flushed_count} items.")
     except Exception as e:
         print(f"Error flushing curation signals: {e}")
         db.rollback()

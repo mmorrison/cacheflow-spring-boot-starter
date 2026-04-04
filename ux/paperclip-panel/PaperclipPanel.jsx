@@ -55,10 +55,42 @@ export default function PaperclipPanel({ initialTasks = [] }) {
     }
   }
 
+  // New task form state
+  const [newTask, setNewTask] = useState({ name: '', priority: 'medium', owner: '', due: '' })
+  function addTask() {
+    const name = newTask.name.trim()
+    if (!name) return
+    const id = 't' + Math.random().toString(36).slice(2, 7)
+    const t = {
+      id,
+      name,
+      status: 'pending',
+      priority: newTask.priority,
+      owner: newTask.owner,
+      due: newTask.due,
+    }
+    setTasks((ts) => [...ts, t])
+    setNewTask({ name: '', priority: 'medium', owner: '', due: '' })
+  }
+
   return (
     <section aria-label="Paperclip tasks panel" style={styles.panel}>
       <h2 style={styles.title}>Paperclip Tasks</h2>
-      <div style={{marginBottom: 8}}>
+      <div style={{marginBottom: 8, display:'flex', alignItems:'center', gap:8}}>
+        <input
+          placeholder="New task"
+          value={newTask.name}
+          onChange={(e) => setNewTask((n) => ({ ...n, name: e.target.value }))}
+          style={{ ...styles.input, minWidth: 180 }}
+        />
+        <select value={newTask.priority} onChange={(e) => setNewTask((n) => ({ ...n, priority: e.target.value }))} style={styles.input} aria-label="new-task-priority">
+          <option value="high">high</option>
+          <option value="medium">medium</option>
+          <option value="low">low</option>
+        </select>
+        <input placeholder="Owner" value={newTask.owner} onChange={(e) => setNewTask((n) => ({ ...n, owner: e.target.value }))} style={styles.input} aria-label="new-task-owner"/>
+        <input type="date" value={newTask.due} onChange={(e) => setNewTask((n) => ({ ...n, due: e.target.value }))} style={styles.input} aria-label="new-task-due"/>
+        <button onClick={addTask} style={styles.button} aria-label="add-task">Add Task</button>
         <button onClick={exportJson} style={styles.button} aria-label="export-tasks">Export</button>
         {exportMsg ? <span style={{marginLeft: 8, fontSize: 12, color: '#374151'}}>{exportMsg}</span> : null}
       </div>
@@ -90,14 +122,6 @@ export default function PaperclipPanel({ initialTasks = [] }) {
                 </td>
                 <td style={styles.td}>{t.priority}</td>
                 <td style={styles.td}>
-                  <button onClick={() => advance(t.id)} style={styles.button} aria-label={`advance-${t.id}`}>
-                    Advance
-                  </button>
-                  <button onClick={() => cancel(t.id)} style={{...styles.button, marginLeft: 6}} aria-label={`cancel-${t.id}`}>
-                    Cancel
-                  </button>
-                </td>
-                <td style={styles.td}>
                   <select
                     value={t.owner || ''}
                     onChange={(e) => setTasks((ts) => ts.map((x) => x.id === t.id ? { ...x, owner: e.target.value } : x))}
@@ -120,6 +144,15 @@ export default function PaperclipPanel({ initialTasks = [] }) {
                     aria-label={`due-${t.id}`}
                   />
                 </td>
+                <td style={styles.td}>
+                  <button onClick={() => advance(t.id)} style={styles.button} aria-label={`advance-${t.id}`}>
+                    Advance
+                  </button>
+                  <button onClick={() => cancel(t.id)} style={{...styles.button, marginLeft: 6}} aria-label={`cancel-${t.id}`}>
+                    Cancel
+                  </button>
+                </td>
+                
               </tr>
             )
           })}

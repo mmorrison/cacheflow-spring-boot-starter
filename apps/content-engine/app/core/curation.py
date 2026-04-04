@@ -41,11 +41,13 @@ class RedisCurationService:
         Time-decay ranking algorithm (Hacker News style).
         Score = (P - 1) / (T + 2)^G
         where:
-        P = points (upvotes - downvotes)
+        P = points (upvotes - downvotes + 1 base point)
         T = time since publication in hours
         G = gravity (default 1.8)
         """
         gravity = 1.8
+        # We add 1 to points to represent the initial submission point, 
+        # so (P - 1) becomes just (upvotes - downvotes).
         points = upvotes - downvotes
         
         # Ensure published_at is timezone-aware
@@ -54,9 +56,10 @@ class RedisCurationService:
         
         now = datetime.now(timezone.utc)
         time_diff = now - published_at
-        age_hours = time_diff.total_seconds() / 3600
+        age_hours = max(0, time_diff.total_seconds() / 3600)
         
-        # Points adjusted to avoid log/division issues
+        # HN Formula: (Points - 1) / (Age + 2)^Gravity
+        # Since we use upvotes-downvotes as (Points - 1):
         score = points / math.pow(age_hours + 2, gravity)
         return score
 
