@@ -2,6 +2,14 @@
 // ABOUTME: Lightweight React UI for managing Paperclip tasks
 import React, { useState } from 'react'
 
+// Default seed data for reset capability
+const DEFAULT_SEED = [
+  { id: 't1', name: 'Draft UX spec', status: 'pending', priority: 'high', owner: 'Alex', due: '2026-04-15' },
+  { id: 't2', name: 'Create wireframes', status: 'in_progress', priority: 'medium', owner: 'Sam', due: '2026-04-20' },
+  { id: 't3', name: 'User validation', status: 'completed', priority: 'low', owner: 'Jordan', due: '2026-04-05' },
+  { id: 't4', name: 'Accessibility review', status: 'pending', priority: 'high', owner: '', due: '' },
+]
+
 // Simple status progression: pending -> in_progress -> completed
 const NEXT_STATUS = {
   pending: 'in_progress',
@@ -47,6 +55,15 @@ export default function PaperclipPanel({ initialTasks = [], onChange = () => {} 
   }
 
   const todayStr = new Date().toISOString().slice(0, 10)
+  const [seedSnapshot] = useState(
+    initialTasks.length ? initialTasks.map((t) => ({ ...t })) : DEFAULT_SEED.map((t) => ({ ...t }))
+  )
+
+  function resetToSeed() {
+    mutate((ts) => seedSnapshot.map((t) => ({ ...t })))
+    setExportMsg('Reset to seed')
+    setTimeout(() => setExportMsg(null), 1500)
+  }
   const [exportMsg, setExportMsg] = useState(null)
 
   function exportJson() {
@@ -100,6 +117,7 @@ export default function PaperclipPanel({ initialTasks = [], onChange = () => {} 
         <input type="date" value={newTask.due} onChange={(e) => setNewTask((n) => ({ ...n, due: e.target.value }))} style={styles.input} aria-label="new-task-due"/>
         <button onClick={addTask} style={styles.button} aria-label="add-task">Add Task</button>
         <button onClick={exportJson} style={styles.button} aria-label="export-tasks">Export</button>
+        <button onClick={resetToSeed} style={styles.button} aria-label="reset-tasks">Reset</button>
         {exportMsg ? <span style={{marginLeft: 8, fontSize: 12, color: '#374151'}}>{exportMsg}</span> : null}
       </div>
       <table style={styles.table} aria-label="tasks-table">

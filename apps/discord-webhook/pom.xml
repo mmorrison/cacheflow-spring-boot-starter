@@ -59,6 +59,25 @@
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
         </dependency>
+        
+        <!-- CacheFlow Library Dependency -->
+        <dependency>
+            <groupId>io.cacheflow</groupId>
+            <artifactId>cacheflow-spring-boot-starter</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        
+        <!-- Required for CacheFlow AOP support -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+        
+        <!-- Redis support for CacheFlow -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
     </dependencies>
     
     <build>
