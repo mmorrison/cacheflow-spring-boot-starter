@@ -39,10 +39,29 @@ export default function PaperclipPanel({ initialTasks = [] }) {
   }
 
   const todayStr = new Date().toISOString().slice(0, 10)
+  const [exportMsg, setExportMsg] = useState(null)
+
+  function exportJson() {
+    try {
+      const data = JSON.stringify(tasks, null, 2)
+      if (navigator.clipboard && window) {
+        navigator.clipboard.writeText(data)
+        setExportMsg('Exported to clipboard')
+        setTimeout(() => setExportMsg(null), 1500)
+      }
+    } catch (e) {
+      setExportMsg('Export failed')
+      setTimeout(() => setExportMsg(null), 1500)
+    }
+  }
 
   return (
     <section aria-label="Paperclip tasks panel" style={styles.panel}>
       <h2 style={styles.title}>Paperclip Tasks</h2>
+      <div style={{marginBottom: 8}}>
+        <button onClick={exportJson} style={styles.button} aria-label="export-tasks">Export</button>
+        {exportMsg ? <span style={{marginLeft: 8, fontSize: 12, color: '#374151'}}>{exportMsg}</span> : null}
+      </div>
       <table style={styles.table} aria-label="tasks-table">
         <thead>
           <tr>
