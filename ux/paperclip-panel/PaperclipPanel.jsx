@@ -20,7 +20,7 @@ function statusLabel(status) {
   return map[status] || map.pending
 }
 
-export default function PaperclipPanel({ initialTasks = [] }) {
+export default function PaperclipPanel({ initialTasks = [], onChange = () => {} }) {
   const [tasks, setTasks] = useState(initialTasks.length ? initialTasks : [
     { id: 't1', name: 'Draft UX spec', status: 'pending', priority: 'high', owner: 'Alex', due: '2026-04-15' },
     { id: 't2', name: 'Create wireframes', status: 'in_progress', priority: 'medium', owner: 'Sam', due: '2026-04-20' },
@@ -28,14 +28,22 @@ export default function PaperclipPanel({ initialTasks = [] }) {
     { id: 't4', name: 'Accessibility review', status: 'pending', priority: 'high', owner: '', due: '' },
   ])
 
+  function mutate(mutator) {
+    setTasks((ts) => {
+      const next = mutator(ts)
+      if (typeof onChange === 'function') onChange(next)
+      return next
+    })
+  }
+
   function advance(id) {
-    setTasks((ts) => ts.map((t) =>
+    mutate((ts) => ts.map((t) =>
       t.id === id ? { ...t, status: NEXT_STATUS[t.status] } : t
     ))
   }
 
   function cancel(id) {
-    setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, status: 'cancelled' } : t)))
+    mutate((ts) => ts.map((t) => (t.id === id ? { ...t, status: 'cancelled' } : t)))
   }
 
   const todayStr = new Date().toISOString().slice(0, 10)
@@ -69,7 +77,7 @@ export default function PaperclipPanel({ initialTasks = [] }) {
       owner: newTask.owner,
       due: newTask.due,
     }
-    setTasks((ts) => [...ts, t])
+    mutate((ts) => [...ts, t])
     setNewTask({ name: '', priority: 'medium', owner: '', due: '' })
   }
 
@@ -124,7 +132,7 @@ export default function PaperclipPanel({ initialTasks = [] }) {
                 <td style={styles.td}>
                   <select
                     value={t.owner || ''}
-                    onChange={(e) => setTasks((ts) => ts.map((x) => x.id === t.id ? { ...x, owner: e.target.value } : x))}
+                    onChange={(e) => mutate((ts) => ts.map((x) => x.id === t.id ? { ...x, owner: e.target.value } : x))}
                     aria-label={`owner-${t.id}`}
                     style={styles.input}
                   >
@@ -139,7 +147,7 @@ export default function PaperclipPanel({ initialTasks = [] }) {
                   <input
                     type="date"
                     value={t.due || ''}
-                    onChange={(e) => setTasks((ts) => ts.map((x) => x.id === t.id ? { ...x, due: e.target.value } : x))}
+                    onChange={(e) => mutate((ts) => ts.map((x) => x.id === t.id ? { ...x, due: e.target.value } : x))}
                     style={styles.input}
                     aria-label={`due-${t.id}`}
                   />
