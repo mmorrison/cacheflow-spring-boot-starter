@@ -1,7 +1,7 @@
-from fastapi import FastAPI, BackgroundTasks, Depends, HTTPException
+from fastapi import FastAPI, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 import uuid
 
 from app.workers.tasks import orchestrate_scraping
@@ -16,24 +16,31 @@ from app.schemas.content import (
 from app.core.curation import curation_service
 from app.core.cache import CacheFlowService
 from app.core.cache_config import create_cache_service, CacheSettings
+from app.core.services import ContentService, SourceService, AnalyticsService
 
 app = FastAPI(title="RiftBound Content Aggregation Engine")
 
-# Global cache service instance
+# Global services
 cache_service: Optional[CacheFlowService] = None
+content_service: Optional[ContentService] = None
+source_service: Optional[SourceService] = None
+analytics_service: Optional[AnalyticsService] = None
 
 
 @app.on_event("startup")
 async def startup():
-    global cache_service
+    global cache_service, content_service, source_service, analytics_service
 
     # Create tables if they don't exist
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-    # Initialize cache service
+    # Initialize services
     cache_service = await create_cache_service()
-    print("CacheFlow service initialized")
+    content_service = ContentService(cache_service)
+    source_service = SourceService(cache_service)
+    analytics_service = AnalyticsService(cache_service)
+    print("All services initialized successfully")
 
 
 @app.on_event("shutdown")
@@ -43,7 +50,7 @@ async def shutdown():
         # Clean up Redis connection if exists
         if hasattr(cache_service, "redis_client") and cache_service.redis_client:
             await cache_service.redis_client.close()
-        print("CacheFlow service shutdown complete")
+        print("Services shutdown complete")
 
 
 def get_cache() -> CacheFlowService:
@@ -51,6 +58,27 @@ def get_cache() -> CacheFlowService:
     if cache_service is None:
         raise HTTPException(status_code=500, detail="Cache service not initialized")
     return cache_service
+
+
+def get_content_service() -> ContentService:
+    """Dependency to get content service."""
+    if content_service is None:
+        raise HTTPException(status_code=500, detail="Content service not initialized")
+    return content_service
+
+
+def get_source_service() -> SourceService:
+    """Dependency to get source service."""
+    if source_service is None:
+        raise HTTPException(status_code=500, detail="Source service not initialized")
+    return source_service
+
+
+def get_analytics_service() -> AnalyticsService:
+    """Dependency to get analytics service."""
+    if analytics_service is None:
+        raise HTTPException(status_code=500, detail="Analytics service not initialized")
+    return analytics_service
 
 
 @app.get("/")
@@ -125,48 +153,24 @@ async def list_content(
     limit: int = 100,
     use_cache: bool = True,
     db: AsyncSession = Depends(get_db),
-    cache: CacheFlowService = Depends(get_cache),
+    content_svc: ContentService = Depends(get_content_service),
 ):
-    # Create cache key for this request
-    cache_key = f"content:list:{skip}:{limit}"
+    """Get content items with optimized caching and async operations."""
+    return await content_svc.get_content_items(db, skip, limit, use_cache)
 
-    if use_cache:
-        # Try to get from cache first
-        cached_result = cache.get(cache_key)
-        if cached_result is not None:
-            return cached_result
 
-    # Fetch content items
-    result = await db.execute(select(ContentItem).offset(skip).limit(limit))
-    items = result.scalars().all()
-
-    # Apply ranking score using Redis signals + DB signals
-    for item in items:
-        # Get live signals from Redis (increments since last flush)
-        redis_signals = curation_service.get_item_signals(item.id)
-
-        # Combine with persisted signals
-        db_signals = item.curation_signals or {"upvotes": 0, "downvotes": 0}
-        total_upvotes = db_signals.get("upvotes", 0) + redis_signals.get("upvotes", 0)
-        total_downvotes = db_signals.get("downvotes", 0) + redis_signals.get(
-            "downvotes", 0
-        )
-
-        # Update ephemeral item state for response
-        item.curation_signals = {"upvotes": total_upvotes, "downvotes": total_downvotes}
-        # Calculate score (ephemeral)
-        item.score = curation_service.calculate_score(
-            total_upvotes, total_downvotes, item.published_at or item.created_at
-        )
-
-    # Sort by score descending
-    items.sort(key=lambda x: getattr(x, "score", 0), reverse=True)
-
-    # Cache the result if caching is enabled
-    if use_cache:
-        cache.put(cache_key, items, ttl=300, tags={"content", "list"})  # 5 minute TTL
-
-    return items
+@app.get("/content/{item_id}", response_model=ContentResponse)
+async def get_content_item(
+    item_id: uuid.UUID,
+    use_cache: bool = True,
+    db: AsyncSession = Depends(get_db),
+    content_svc: ContentService = Depends(get_content_service),
+):
+    """Get a single content item by ID with caching."""
+    item = await content_svc.get_content_item(db, item_id, use_cache)
+    if not item:
+        raise HTTPException(status_code=404, detail="Content item not found")
+    return item
 
 
 @app.post("/content/{item_id}/upvote")
@@ -256,3 +260,52 @@ async def cache_keys(cache: CacheFlowService = Depends(get_cache)):
 async def cache_size(cache: CacheFlowService = Depends(get_cache)):
     """Get cache size."""
     return {"size": cache.size()}
+
+
+# Enhanced Analytics Endpoints
+@app.get("/analytics/content")
+async def get_content_analytics(
+    days: int = Query(7, ge=1, le=30, description="Number of days to analyze"),
+    db: AsyncSession = Depends(get_db),
+    analytics_svc: AnalyticsService = Depends(get_analytics_service),
+):
+    """Get content analytics for the specified number of days."""
+    return await analytics_svc.get_content_analytics(db, days)
+
+
+@app.get("/analytics/sources")
+async def get_source_stats(
+    db: AsyncSession = Depends(get_db),
+    source_svc: SourceService = Depends(get_source_service),
+):
+    """Get source statistics and metrics."""
+    return await source_svc.get_source_stats(db)
+
+
+# Enhanced Source Endpoints
+@app.get("/sources/enhanced")
+async def get_sources_enhanced(
+    use_cache: bool = True,
+    db: AsyncSession = Depends(get_db),
+    source_svc: SourceService = Depends(get_source_service),
+):
+    """Get enhanced source information with caching."""
+    return await source_svc.get_sources(db, use_cache)
+
+
+@app.get("/sources/due-for-scraping")
+async def get_sources_due_for_scraping(
+    db: AsyncSession = Depends(get_db),
+    source_svc: SourceService = Depends(get_source_service),
+):
+    """Get sources that are due for scraping (for internal monitoring)."""
+    sources = await source_svc.get_sources_due_for_scraping(db)
+    return [
+        {
+            "id": source.id,
+            "name": source.name,
+            "type": source.type.value,
+            "next_scrape_at": source.next_scrape_at,
+        }
+        for source in sources
+    ]

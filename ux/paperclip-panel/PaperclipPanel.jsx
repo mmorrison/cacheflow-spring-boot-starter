@@ -82,6 +82,8 @@ export default function PaperclipPanel({ initialTasks = [], onChange = () => {} 
 
   // New task form state
   const [newTask, setNewTask] = useState({ name: '', priority: 'medium', owner: '', due: '' })
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [ownerFilter, setOwnerFilter] = useState('all')
   function addTask() {
     const name = newTask.name.trim()
     if (!name) return
@@ -97,6 +99,12 @@ export default function PaperclipPanel({ initialTasks = [], onChange = () => {} 
     mutate((ts) => [...ts, t])
     setNewTask({ name: '', priority: 'medium', owner: '', due: '' })
   }
+
+  const filteredTasks = tasks.filter((t) => {
+    if (statusFilter !== 'all' && t.status !== statusFilter) return false
+    if (ownerFilter !== 'all' && t.owner !== ownerFilter) return false
+    return true
+  })
 
   return (
     <section aria-label="Paperclip tasks panel" style={styles.panel}>
@@ -118,6 +126,20 @@ export default function PaperclipPanel({ initialTasks = [], onChange = () => {} 
         <button onClick={addTask} style={styles.button} aria-label="add-task">Add Task</button>
         <button onClick={exportJson} style={styles.button} aria-label="export-tasks">Export</button>
         <button onClick={resetToSeed} style={styles.button} aria-label="reset-tasks">Reset</button>
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={styles.input} aria-label="status-filter">
+          <option value="all">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select value={ownerFilter} onChange={(e) => setOwnerFilter(e.target.value)} style={styles.input} aria-label="owner-filter">
+          <option value="all">All Owners</option>
+          <option value="Alex">Alex</option>
+          <option value="Sam">Sam</option>
+          <option value="Jordan">Jordan</option>
+          <option value="Taylor">Taylor</option>
+        </select>
         {exportMsg ? <span style={{marginLeft: 8, fontSize: 12, color: '#374151'}}>{exportMsg}</span> : null}
       </div>
       <table style={styles.table} aria-label="tasks-table">
@@ -132,7 +154,7 @@ export default function PaperclipPanel({ initialTasks = [], onChange = () => {} 
           </tr>
         </thead>
         <tbody>
-          {tasks.map((t) => {
+          {filteredTasks.map((t) => {
             const s = statusLabel(t.status)
             const isOverdue = t.due && t.due < todayStr && t.status !== 'completed' && t.status !== 'cancelled'
             return (
