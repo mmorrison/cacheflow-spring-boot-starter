@@ -151,6 +151,9 @@ export default function PaperclipPanel({ initialTasks = [] }) {
                   <button onClick={() => cancel(t.id)} style={{...styles.button, marginLeft: 6}} aria-label={`cancel-${t.id}`}>
                     Cancel
                   </button>
+                  <button onClick={() => setTasks((ts) => ts.filter((x) => x.id !== t.id))} style={{...styles.button, marginLeft: 6}} aria-label={`delete-${t.id}`}>
+                    Delete
+                  </button>
                 </td>
                 
               </tr>
