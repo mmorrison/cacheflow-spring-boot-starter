@@ -1,0 +1,88 @@
+spring:
+  application:
+    name: analytics-integration
+  
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+    defer-datasource-initialization: true
+  
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=5m
+  
+  actuator:
+    endpoints:
+      web:
+        exposure:
+          include: health,info,metrics
+    metrics:
+      export:
+        prometheus:
+          enabled: true
+
+# Analytics configuration
+analytics:
+  enabled: true
+  userIdCookieName: riftbound_user_id
+  sessionIdCookieName: riftbound_session_id
+  sessionTimeoutMinutes: 30
+  defaultEventProperties:
+    app_version: "1.0.0"
+    environment: "development"
+  posthog:
+    enabled: true
+    api-key: ${POSTHOG_API_KEY:your-posthog-api-key-here}
+    host: https://app.posthog.com
+    debug: false
+    batchSize: 100
+    flushInterval: 10000
+  ga4:
+    enabled: true
+    measurement-id: ${GA4_MEASUREMENT_ID:your-ga4-measurement-id-here}
+    api-secret: ${GA4_API_SECRET:your-ga4-api-secret-here}
+    debug: false
+    batchSize: 100
+    flushInterval: 10000
+
+# Logging
+logging:
+  level:
+    com.riftbound.analytics: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  
+# Server configuration
+server:
+  port: 8081
+  
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,httptrace
+  endpoint:
+    health:
+      show-details: always

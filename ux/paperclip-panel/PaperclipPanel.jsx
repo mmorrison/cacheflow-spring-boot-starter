@@ -22,10 +22,10 @@ function statusLabel(status) {
 
 export default function PaperclipPanel({ initialTasks = [] }) {
   const [tasks, setTasks] = useState(initialTasks.length ? initialTasks : [
-    { id: 't1', name: 'Draft UX spec', status: 'pending', priority: 'high' },
-    { id: 't2', name: 'Create wireframes', status: 'in_progress', priority: 'medium' },
-    { id: 't3', name: 'User validation', status: 'completed', priority: 'low' },
-    { id: 't4', name: 'Accessibility review', status: 'pending', priority: 'high' },
+    { id: 't1', name: 'Draft UX spec', status: 'pending', priority: 'high', owner: 'Alex', due: '2026-04-15' },
+    { id: 't2', name: 'Create wireframes', status: 'in_progress', priority: 'medium', owner: 'Sam', due: '2026-04-20' },
+    { id: 't3', name: 'User validation', status: 'completed', priority: 'low', owner: 'Jordan', due: '2026-04-05' },
+    { id: 't4', name: 'Accessibility review', status: 'pending', priority: 'high', owner: '', due: '' },
   ])
 
   function advance(id) {
@@ -69,6 +69,24 @@ export default function PaperclipPanel({ initialTasks = [] }) {
                   <button onClick={() => cancel(t.id)} style={{...styles.button, marginLeft: 6}} aria-label={`cancel-${t.id}`}>
                     Cancel
                   </button>
+                </td>
+                <td style={styles.td}>
+                  <input
+                    placeholder="Owner"
+                    value={t.owner || ''}
+                    onChange={(e) => setTasks((ts) => ts.map((x) => x.id === t.id ? { ...x, owner: e.target.value } : x))}
+                    style={styles.input}
+                    aria-label={`owner-${t.id}`}
+                  />
+                </td>
+                <td style={styles.td}>
+                  <input
+                    type="date"
+                    value={t.due || ''}
+                    onChange={(e) => setTasks((ts) => ts.map((x) => x.id === t.id ? { ...x, due: e.target.value } : x))}
+                    style={styles.input}
+                    aria-label={`due-${t.id}`}
+                  />
                 </td>
               </tr>
             )
@@ -117,5 +135,11 @@ const styles = {
     border: '1px solid #d1d5db',
     background: '#f8f9fa',
     cursor: 'pointer',
+  },
+  input: {
+    padding: '6px 8px',
+    borderRadius: 6,
+    border: '1px solid #d1d5db',
+    fontSize: 12,
   },
 }

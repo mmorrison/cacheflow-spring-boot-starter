@@ -2,6 +2,7 @@ package io.cacheflow.spring.service.impl
 
 import io.cacheflow.spring.config.CacheFlowProperties
 import io.cacheflow.spring.edge.service.EdgeCacheIntegrationService
+import io.cacheflow.spring.service.CacheEntry
 import io.cacheflow.spring.service.CacheFlowService
 import io.micrometer.core.instrument.Counter
 import io.micrometer.core.instrument.MeterRegistry
@@ -65,16 +66,33 @@ class CacheFlowServiceImpl(
         // 2. Check Redis Cache
         if (isRedisEnabled) {
             return try {
-                val redisValue = redisTemplate?.opsForValue()?.get(getRedisKey(key))
-                if (redisValue != null) {
+                val redisResult = redisTemplate?.opsForValue()?.get(getRedisKey(key))
+                if (redisResult != null) {
                     logger.debug("Redis cache hit for key: {}", key)
                     redisHits?.increment()
+                    
+                    val value: Any
+                    val tags: Set<String>
+                    val ttl: Long
+                    
+                    if (redisResult is CacheEntry) {
+                        value = redisResult.value
+                        tags = redisResult.tags
+                        // Calculate remaining TTL
+                        val remainingMillis = redisResult.expiresAt - System.currentTimeMillis()
+                        ttl = if (remainingMillis > 0) remainingMillis / millisecondsPerSecond else 0
+                    } else {
+                        // Handle legacy data or cases where CacheEntry is not used
+                        value = redisResult
+                        tags = emptySet()
+                        ttl = properties.defaultTtl
+                    }
+                    
                     // Populate local cache (L1) from Redis (L2)
-                    // Note: Tags are lost if we don't store them in L2 as well.
-                    // In a full implementation, we might store metadata in a separate Redis key.
-                    // For now, we populate local without tags on Redis hit.
-                    putLocal(key, redisValue, properties.defaultTtl, emptySet())
-                    redisValue
+                    if (ttl > 0) {
+                        putLocal(key, value, ttl, tags)
+                    }
+                    value
                 } else {
                     redisMisses?.increment()
                     null
@@ -105,7 +123,9 @@ class CacheFlowServiceImpl(
         if (isRedisEnabled) {
             try {
                 val redisKey = getRedisKey(key)
-                redisTemplate?.opsForValue()?.set(redisKey, value, ttl, TimeUnit.SECONDS)
+                val expiresAt = System.currentTimeMillis() + ttl * millisecondsPerSecond
+                val entry = CacheEntry(value, expiresAt, tags)
+                redisTemplate?.opsForValue()?.set(redisKey, entry, ttl, TimeUnit.SECONDS)
 
                 // Index tags in Redis
                 tags.forEach { tag ->
@@ -286,10 +306,4 @@ class CacheFlowServiceImpl(
     private fun getRedisKey(key: String): String = properties.redis.keyPrefix + "data:" + key
 
     private fun getRedisTagKey(tag: String): String = properties.redis.keyPrefix + "tag:" + tag
-
-    private data class CacheEntry(
-        val value: Any,
-        val expiresAt: Long,
-        val tags: Set<String> = emptySet(),
-    )
 }

@@ -4,6 +4,7 @@ import io.cacheflow.spring.config.CacheFlowProperties
 import io.cacheflow.spring.edge.EdgeCacheOperation
 import io.cacheflow.spring.edge.EdgeCacheResult
 import io.cacheflow.spring.edge.service.EdgeCacheIntegrationService
+import io.cacheflow.spring.service.CacheEntry
 import io.micrometer.core.instrument.Counter
 import io.micrometer.core.instrument.MeterRegistry
 import kotlinx.coroutines.flow.flowOf
@@ -119,8 +120,9 @@ class CacheFlowServiceMockTest {
         val key = "key1"
         val redisKey = "test-prefix:data:key1"
         val value = "redis-value"
+        val entry = CacheEntry(value, System.currentTimeMillis() + 60000, emptySet())
 
-        whenever(valueOperations.get(redisKey)).thenReturn(value)
+        whenever(valueOperations.get(redisKey)).thenReturn(entry)
 
         val result = cacheService.get(key)
         assertEquals(value, result)
@@ -154,8 +156,8 @@ class CacheFlowServiceMockTest {
 
         cacheService.put(key, value, ttl)
 
-        // Verify Redis write
-        verify(valueOperations).set(eq(redisKey), eq(value), eq(ttl), eq(TimeUnit.SECONDS))
+        // Verify Redis write with CacheEntry
+        verify(valueOperations).set(eq(redisKey), any<CacheEntry>(), eq(ttl), eq(TimeUnit.SECONDS))
 
         // Verify metric
         verify(putCounter, times(1)).increment()

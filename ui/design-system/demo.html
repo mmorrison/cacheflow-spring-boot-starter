@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Design System Demo</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    body {
+      font-family: var(--rb-font-family);
+      background: var(--rb-bg-default, #0a0a14);
+      color: var(--rb-text, #f0f0f5);
+      padding: 2rem;
+    }
+    .card {
+      background: var(--rb-surface, #151525);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 6px 16px rgba(0,0,0,.25);
+      max-width: 420px;
+    }
+    .btn-primary {
+      background: var(--rb-color-primary);
+      color: white;
+      border: 0;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    h1 { font-size: 2.8rem; margin: 0 0 0.5rem 0; }
+    p { color: var(--rb-text-muted); margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="card" aria-label="design-system-demo-card">
+    <h1>Design System Demo</h1>
+    <p>Colors use CSS variables from the design-tokens.css file.</p>
+  </div>
+  <br/>
+  <button class="btn-primary">Primary Action</button>
+</body>
+</html>
