@@ -14,6 +14,8 @@ import logging
 import redis.asyncio as redis
 from pydantic import BaseModel, Field
 
+from app.core.russian_doll import CacheDependencyTracker, FragmentComposer
+
 logger = logging.getLogger(__name__)
 
 
@@ -226,6 +228,14 @@ class CacheFlowService:
         self.cache: OrderedDict[str, CacheEntry] = OrderedDict()
         self.local_tag_index: Dict[str, Set[str]] = {}
 
+        # Russian Doll components
+        self.dependency_tracker = None
+        if redis_client:
+            self.dependency_tracker = CacheDependencyTracker(
+                redis_client, key_prefix=properties.redis.key_prefix
+            )
+        self.fragment_composer = FragmentComposer()
+
         # Redis invalidator
         self.redis_invalidator = None
         if redis_client:
@@ -237,7 +247,7 @@ class CacheFlowService:
 
         self._milliseconds_per_second = 1000
 
-    def get(self, key: str) -> Optional[Any]:
+    async def get(self, key: str) -> Optional[Any]:
         # 1. Check Local Cache
         local_entry = self.cache.get(key)
         if local_entry is not None:
@@ -247,14 +257,14 @@ class CacheFlowService:
                 self.metrics.increment("hits")
                 return local_entry.value
             else:
-                self.evict(key)  # Explicitly evict to clean up indexes
+                await self.evict(key)  # Explicitly evict to clean up indexes
 
         self.metrics.increment("local_misses")
 
         # 2. Check Redis Cache
         if self.is_redis_enabled:
             try:
-                redis_result = asyncio.run(self._get_redis_value(key))
+                redis_result = await self._get_redis_value(key)
                 if redis_result is not None:
                     logger.debug(f"Redis cache hit for key: {key}")
                     self.metrics.increment("redis_hits")
@@ -300,12 +310,13 @@ class CacheFlowService:
             logger.error(f"Error getting value from Redis: {e}")
             return None
 
-    def put(
+    async def put(
         self,
         key: str,
         value: Any,
         ttl: Optional[int] = None,
         tags: Optional[Set[str]] = None,
+        dependencies: Optional[Set[str]] = None,
     ):
         ttl = ttl or self.properties.default_ttl
         tags = tags or set()
@@ -318,7 +329,12 @@ class CacheFlowService:
         # 2. Put Redis
         if self.is_redis_enabled:
             try:
-                asyncio.run(self._put_redis_value(key, value, ttl, tags))
+                await self._put_redis_value(key, value, ttl, tags)
+
+                # Track dependencies if provided (Russian Doll)
+                if dependencies and self.dependency_tracker:
+                    for dep_key in dependencies:
+                        await self.dependency_tracker.track_dependency(key, dep_key)
             except Exception as e:
                 logger.error(f"Error writing to Redis: {e}")
 
@@ -359,22 +375,36 @@ class CacheFlowService:
                 self.local_tag_index[tag] = set()
             self.local_tag_index[tag].add(key)
 
-    def evict(self, key: str):
+    async def evict(self, key: str):
         self.metrics.increment("evictions")
 
-        # 1. Evict Local and clean up index
+        # 1. Invalidate dependent caches first (Russian Doll)
+        if self.is_redis_enabled and self.dependency_tracker:
+            try:
+                dependents = await self.dependency_tracker.get_dependent_caches(key)
+                for dep_key in dependents:
+                    logger.debug(f"Invalidating dependent cache: {dep_key} due to eviction of: {key}")
+                    await self.evict(dep_key) # Recursive eviction
+            except Exception as e:
+                logger.error(f"Error invalidating dependents in Redis: {e}")
+
+        # 2. Evict Local and clean up index
         entry = self.evict_local(key)
 
-        # 2. Evict Redis
+        # 3. Evict Redis
         if self.is_redis_enabled:
             try:
-                asyncio.run(self._evict_redis_value(key, entry))
+                await self._evict_redis_value(key, entry)
+
+                # Clear dependencies for this key
+                if self.dependency_tracker:
+                    await self.dependency_tracker.clear_dependencies(key)
             except Exception as e:
                 logger.error(f"Error evicting from Redis: {e}")
 
-        # 3. Evict Edge
+        # 4. Evict Edge
         if self.edge_cache_service:
-            asyncio.run(self._evict_edge_key(key))
+            await self._evict_edge_key(key)
 
     async def _evict_redis_value(self, key: str, entry: Optional[CacheEntry]):
         if not self.redis_client:
@@ -412,7 +442,7 @@ class CacheFlowService:
         except Exception as e:
             logger.error(f"Error purging edge cache: {e}")
 
-    def evict_all(self):
+    async def evict_all(self):
         self.metrics.increment("evictions")
 
         # 1. Local Eviction
@@ -422,13 +452,13 @@ class CacheFlowService:
         # 2. Redis Eviction
         if self.is_redis_enabled:
             try:
-                asyncio.run(self._evict_redis_all())
+                await self._evict_redis_all()
             except Exception as e:
                 logger.error(f"Error clearing Redis cache: {e}")
 
         # 3. Edge Eviction
         if self.edge_cache_service:
-            asyncio.run(self._evict_edge_all())
+            await self._evict_edge_all()
 
     async def _evict_redis_all(self):
         if not self.redis_client:
@@ -460,7 +490,7 @@ class CacheFlowService:
         except Exception as e:
             logger.error(f"Error purging all from edge cache: {e}")
 
-    def evict_by_tags(self, *tags: str):
+    async def evict_by_tags(self, *tags: str):
         self.metrics.increment("evictions")
 
         for tag in tags:
@@ -470,13 +500,13 @@ class CacheFlowService:
             # 2. Redis Eviction
             if self.is_redis_enabled:
                 try:
-                    asyncio.run(self._evict_redis_by_tag(tag))
+                    await self._evict_redis_by_tag(tag)
                 except Exception as e:
                     logger.error(f"Error evicting by tag from Redis: {e}")
 
             # 3. Edge Eviction
             if self.edge_cache_service:
-                asyncio.run(self._evict_edge_by_tag(tag))
+                await self._evict_edge_by_tag(tag)
 
     async def _evict_redis_by_tag(self, tag: str):
         if not self.redis_client:

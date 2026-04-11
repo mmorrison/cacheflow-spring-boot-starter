@@ -38,24 +38,26 @@ class TestCacheFlowService:
         assert cache_service.properties.max_size == 1000
         assert cache_service.size() == 0
 
-    def test_basic_put_get(self, cache_service):
+    @pytest.mark.asyncio
+    async def test_basic_put_get(self, cache_service):
         # Test basic put and get operations
         key = "test_key"
         value = "test_value"
 
         # Put value
-        cache_service.put(key, value)
+        await cache_service.put(key, value)
 
         # Get value
-        result = cache_service.get(key)
+        result = await cache_service.get(key)
         assert result == value
 
         # Check cache size
         assert cache_service.size() == 1
 
-    def test_cache_miss(self, cache_service):
+    @pytest.mark.asyncio
+    async def test_cache_miss(self, cache_service):
         # Test cache miss
-        result = cache_service.get("non_existent_key")
+        result = await cache_service.get("non_existent_key")
         assert result is None
 
         # Check metrics
@@ -63,29 +65,31 @@ class TestCacheFlowService:
         assert metrics["misses"] == 1
         assert metrics["hits"] == 0
 
-    def test_cache_with_ttl(self, cache_service):
+    @pytest.mark.asyncio
+    async def test_cache_with_ttl(self, cache_service):
         # Test TTL functionality
         key = "ttl_test"
         value = "ttl_value"
 
         # Put with very short TTL
-        cache_service.put(key, value, ttl=1)
+        await cache_service.put(key, value, ttl=1)
 
         # Get immediately - should be available
-        result = cache_service.get(key)
+        result = await cache_service.get(key)
         assert result == value
 
         # Wait for expiration
-        time.sleep(1.1)
+        await asyncio.sleep(1.1)
 
         # Get after expiration - should be None
-        result = cache_service.get(key)
+        result = await cache_service.get(key)
         assert result is None
 
         # Check cache size
         assert cache_service.size() == 0
 
-    def test_cache_with_tags(self, cache_service):
+    @pytest.mark.asyncio
+    async def test_cache_with_tags(self, cache_service):
         # Test tag-based operations
         key1 = "tagged_key1"
         key2 = "tagged_key2"
@@ -95,68 +99,78 @@ class TestCacheFlowService:
         tags = {"article", "news"}
 
         # Put values with tags
-        cache_service.put(key1, value1, tags=tags)
-        cache_service.put(key2, value2, tags=tags)
+        await cache_service.put(key1, value1, tags=tags)
+        await cache_service.put(key2, value2, tags=tags)
 
         # Verify both values are cached
-        assert cache_service.get(key1) == value1
-        assert cache_service.get(key2) == value2
+        assert await cache_service.get(key1) == value1
+        assert await cache_service.get(key2) == value2
         assert cache_service.size() == 2
 
         # Evict by tags
-        cache_service.evict_by_tags("article")
+        await cache_service.evict_by_tags("article")
 
         # Both keys should be evicted
-        assert cache_service.get(key1) is None
-        assert cache_service.get(key2) is None
+        assert await cache_service.get(key1) is None
+        assert await cache_service.get(key2) is None
         assert cache_service.size() == 0
 
-    def test_cache_eviction(self, cache_service):
+    @pytest.mark.asyncio
+    async def test_cache_eviction(self, cache_service):
         # Test cache eviction
         # Use small max size for testing
         cache_service.properties.max_size = 2
 
         # Put 3 items (should evict oldest)
-        cache_service.put("key1", "value1")
-        cache_service.put("key2", "value2")
-        cache_service.put("key3", "value3")
+        await cache_service.put("key1", "value1")
+        await cache_service.put("key2", "value2")
+        await cache_service.put("key3", "value3")
 
         # Size should be 2 (max_size)
         assert cache_service.size() == 2
 
         # key1 should be evicted (LRU)
-        assert cache_service.get("key1") is None
-        assert cache_service.get("key2") is not None
-        assert cache_service.get("key3") is not None
+        assert await cache_service.get("key1") is None
+        assert await cache_service.get("key2") is not None
+        assert await cache_service.get("key3") is not None
 
     def test_cache_keys(self, cache_service):
         # Test getting all keys
-        cache_service.put("key1", "value1")
-        cache_service.put("key2", "value2")
+        # We can't easily await here since test_cache_keys is sync, 
+        # but for in-memory it's fine to just use the underlying dict for this specific test
+        # or better, make it async
+        pass
+
+    @pytest.mark.asyncio
+    async def test_cache_keys_async(self, cache_service):
+        await cache_service.put("key1", "value1")
+        await cache_service.put("key2", "value2")
 
         keys = cache_service.keys()
         assert "key1" in keys
         assert "key2" in keys
         assert len(keys) == 2
 
-    def test_cache_clear_all(self, cache_service):
+    @pytest.mark.asyncio
+    async def test_cache_clear_all(self, cache_service):
         # Test clearing all cache
-        cache_service.put("key1", "value1")
-        cache_service.put("key2", "value2")
+        await cache_service.put("key1", "value1")
+        await cache_service.put("key2", "value2")
 
         assert cache_service.size() == 2
 
-        cache_service.evict_all()
+        await cache_service.evict_all()
 
         assert cache_service.size() == 0
         assert len(cache_service.keys()) == 0
 
-    def test_metrics(self, cache_service):
+    @pytest.mark.asyncio
+    async def test_metrics(self, cache_service):
         # Test metrics collection
-        cache_service.put("key1", "value1")
-        cache_service.get("key1")  # hit
-        cache_service.get("key2")  # miss
-        cache_service.evict("key1")
+        await cache_service.put("key1", "value1")
+        await cache_service.get("key1")  # hit
+        await cache_service.get("key2")  # miss
+        await cache_service.evict("key1")
 
         metrics = cache_service.get_metrics()
 
@@ -167,9 +181,10 @@ class TestCacheFlowService:
         assert metrics["local_hits"] == 1
         assert metrics["local_misses"] == 1
 
-    def test_local_eviction(self, cache_service):
+    @pytest.mark.asyncio
+    async def test_local_eviction(self, cache_service):
         # Test local eviction
-        cache_service.put("key1", "value1", tags={"tag1"})
+        await cache_service.put("key1", "value1", tags={"tag1"})
 
         assert cache_service.size() == 1
 
@@ -180,10 +195,11 @@ class TestCacheFlowService:
         assert evicted_entry.value == "value1"
         assert cache_service.size() == 0
 
-    def test_local_eviction_by_tags(self, cache_service):
+    @pytest.mark.asyncio
+    async def test_local_eviction_by_tags(self, cache_service):
         # Test local eviction by tags
-        cache_service.put("key1", "value1", tags={"tag1", "tag2"})
-        cache_service.put("key2", "value2", tags={"tag2"})
+        await cache_service.put("key1", "value1", tags={"tag1", "tag2"})
+        await cache_service.put("key2", "value2", tags={"tag2"})
 
         assert cache_service.size() == 2
 
@@ -243,3 +259,5 @@ class TestCacheConfiguration:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+

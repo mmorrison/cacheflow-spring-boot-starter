@@ -1,9 +1,9 @@
 package io.cacheflow.spring.service.impl
 
 import io.cacheflow.spring.config.CacheFlowProperties
-import io.cacheflow.spring.edge.service.EdgeCacheIntegrationService
-import io.cacheflow.spring.service.CacheEntry
-import io.cacheflow.spring.service.CacheFlowService
+import io.cacheflow.spring.pubsub.CacheInvalidationMessage
+import io.cacheflow.spring.pubsub.CacheInvalidationPublisher
+import io.cacheflow.spring.pubsub.RedisCacheInvalidationSubscriber
 import io.micrometer.core.instrument.Counter
 import io.micrometer.core.instrument.MeterRegistry
 import kotlinx.coroutines.CoroutineScope
@@ -23,7 +23,8 @@ class CacheFlowServiceImpl(
     private val redisTemplate: RedisTemplate<String, Any>? = null,
     private val edgeCacheService: EdgeCacheIntegrationService? = null,
     private val meterRegistry: MeterRegistry? = null,
-    private val redisCacheInvalidator: io.cacheflow.spring.messaging.RedisCacheInvalidator? = null,
+    private val publisher: CacheInvalidationPublisher? = null,
+    private val subscriber: RedisCacheInvalidationSubscriber? = null
 ) : CacheFlowService {
     private val cache = ConcurrentHashMap<String, CacheEntry>()
     private val localTagIndex = ConcurrentHashMap<String, MutableSet<String>>()
@@ -49,6 +50,7 @@ class CacheFlowServiceImpl(
         ) { it.size.toDouble() }
 
     private val isRedisEnabled = properties.storage == CacheFlowProperties.StorageType.REDIS && redisTemplate != null
+    private val isPubSubEnabled = properties.pubsub.enabled && publisher != null && subscriber != null
 
     override fun get(key: String): Any? {
         // 1. Check Local Cache
@@ -59,7 +61,7 @@ class CacheFlowServiceImpl(
                 localHits?.increment()
                 return localEntry.value
             }
-            evict(key) // Explicitly evict to clean up indexes
+            evict(key, localOnly = true) // Explicitly evict to clean up indexes
         }
         localMisses?.increment()
 
@@ -153,40 +155,66 @@ class CacheFlowServiceImpl(
     }
 
     override fun evict(key: String) {
-        evictions?.increment()
+        evict(key, localOnly = false)
+    }
+
+    override fun evict(key: String, localOnly: Boolean) {
+        evict(listOf(key), localOnly)
+    }
+
+    override fun evict(keys: Collection<String>, localOnly: Boolean) {
+        evictions?.increment(keys.size.toDouble())
 
         // 1. Evict Local and clean up index
-        val entry = evictLocal(key) as? CacheEntry
+        val entries = keys.mapNotNull { evictLocal(it) as? CacheEntry }
+
+        if (localOnly) {
+            return
+        }
 
         // 2. Evict Redis
         if (isRedisEnabled) {
             try {
-                val redisKey = getRedisKey(key)
-                redisTemplate?.delete(redisKey)
+                val redisKeys = keys.map { getRedisKey(it) }
+                redisTemplate?.delete(redisKeys)
 
                 // Clean up tag index in Redis
-                entry?.tags?.forEach { tag ->
-                    redisTemplate?.opsForSet()?.remove(getRedisTagKey(tag), key)
+                entries.forEach { entry ->
+                    entry.tags.forEach { tag ->
+                        keys.forEach { key ->
+                            redisTemplate?.opsForSet()?.remove(getRedisTagKey(tag), key)
+                        }
+                    }
                 }
 
                 // 3. Publish Invalidation Message
-                redisCacheInvalidator?.publish(io.cacheflow.spring.messaging.InvalidationType.EVICT, keys = setOf(key))
+                if (isPubSubEnabled) {
+                    val message = CacheInvalidationMessage(
+                        type = CacheInvalidationMessage.InvalidationType.EVICT,
+                        keys = keys.toList(),
+                        origin = subscriber!!.getInstanceId()
+                    )
+                    publisher!!.publish(message)
+                }
+
             } catch (e: Exception) {
                 logger.error("Error evicting from Redis", e)
             }
         }
 
-        // 3. Evict Edge
+        // 4. Evict Edge
         if (edgeCacheService != null) {
             scope.launch {
                 try {
-                    edgeCacheService.purgeCacheKey(properties.baseUrl, key).collect { result ->
-                        if (!result.success) {
-                            logger.warn(
-                                "Failed to purge edge cache for key {}: {}",
-                                key,
-                                result.error?.message ?: "Unknown error",
-                            )
+                    keys.forEach { key ->
+                        edgeCacheService.purgeCacheKey(properties.baseUrl, key).collect { result ->
+                            if (!result.success) {
+                                logger.warn(
+                                    "Failed to purge edge cache for key {}: {}",
+                                    key,
+                                    result.error?.message ?: "Unknown error",
+                                )
+                            }
                         }
                     }
                 } catch (e: Exception) {
@@ -198,8 +226,7 @@ class CacheFlowServiceImpl(
 
     override fun evictAll() {
         evictions?.increment()
-        cache.clear()
-        localTagIndex.clear()
+        evictLocalAll()
 
         // 2. Redis Eviction
         if (isRedisEnabled) {
@@ -216,8 +243,7 @@ class CacheFlowServiceImpl(
                     redisTemplate?.delete(tagKeys)
                 }
 
-                // 3. Publish Invalidation Message
-                redisCacheInvalidator?.publish(io.cacheflow.spring.messaging.InvalidationType.EVICT_ALL)
+                // 3. Publish Invalidation Message - Not implemented for EVICT_ALL
             } catch (e: Exception) {
                 logger.error("Error clearing Redis cache", e)
             }
@@ -239,39 +265,8 @@ class CacheFlowServiceImpl(
 
         tags.forEach { tag ->
             // 1. Local Eviction
-            evictLocalByTags(tag)
-
-            // 2. Redis Eviction
-            if (isRedisEnabled) {
-                try {
-                    val tagKey = getRedisTagKey(tag)
-                    val keys = redisTemplate?.opsForSet()?.members(tagKey)
-                    if (!keys.isNullOrEmpty()) {
-                        // Delete actual data keys
-                        val redisKeys = keys.map { getRedisKey(it as String) }
-                        redisTemplate?.delete(redisKeys)
-
-                        // Remove tag key
-                        redisTemplate?.delete(tagKey)
-                    }
-
-                    // 3. Publish Invalidation Message
-                    redisCacheInvalidator?.publish(io.cacheflow.spring.messaging.InvalidationType.EVICT_BY_TAGS, tags = setOf(tag))
-                } catch (e: Exception) {
-                    logger.error("Error evicting by tag from Redis", e)
-                }
-            }
-
-            // 3. Edge Eviction
-            if (edgeCacheService != null) {
-                scope.launch {
-                    try {
-                        edgeCacheService.purgeByTag(tag).collect {}
-                    } catch (e: Exception) {
-                        logger.error("Error purging tag $tag from edge cache", e)
-                    }
-                }
-            }
+            val keysToEvict = localTagIndex[tag]?.toSet() ?: emptySet()
+            evict(keysToEvict)
         }
     }
 

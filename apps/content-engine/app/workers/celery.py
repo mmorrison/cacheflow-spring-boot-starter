@@ -38,4 +38,8 @@ celery_app.conf.beat_schedule = {
         "task": "app.workers.tasks.flush_curation_signals",
         "schedule": crontab(minute="*/5"),
     },
+    "post-discord-strategy-signals-every-6-hours": {
+        "task": "app.workers.tasks.post_discord_strategy_signals",
+        "schedule": crontab(minute=0, hour="*/6"),
+    },
 }

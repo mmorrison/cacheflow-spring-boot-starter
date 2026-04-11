@@ -1,10 +1,10 @@
 import uuid
-from sqlalchemy import Column, String, DateTime, JSON, Enum, ForeignKey, Integer, Boolean, Index
+from sqlalchemy import Column, String, DateTime, JSON, Enum, ForeignKey, Integer, Boolean, Index, Float, Interval
 from sqlalchemy.dialects.postgresql import UUID, ARRAY, JSONB
 from sqlalchemy.orm import relationship
-from datetime import datetime
+from datetime import datetime, timedelta
 from app.db.session import Base
-from app.schemas.content import ContentSource
+from app.schemas.content import ContentSource, ContentCategory
 
 
 class Source(Base):
@@ -15,7 +15,7 @@ class Source(Base):
     url = Column(String, nullable=False, unique=True)
     name = Column(String, nullable=False)
     is_active = Column(Boolean, default=True)
-    frequency_minutes = Column(Integer, default=60)
+    frequency = Column(Interval, default=timedelta(minutes=60))
     last_scraped_at = Column(DateTime, nullable=True)
     next_scrape_at = Column(DateTime, default=datetime.utcnow)
 
@@ -35,7 +35,8 @@ class ContentItem(Base):
     published_at = Column(DateTime, nullable=True)
     thumbnail_url = Column(String, nullable=True)
     curation_signals = Column(JSONB, default={"upvotes": 0, "downvotes": 0})
-    category = Column(String, nullable=True)
+    score = Column(Float, default=0.0, index=True)
+    category = Column(Enum(ContentCategory), nullable=True)
     tags = Column(ARRAY(String), default=[])
     created_at = Column(DateTime, default=datetime.utcnow)
 

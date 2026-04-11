@@ -64,7 +64,7 @@
         <dependency>
             <groupId>io.cacheflow</groupId>
             <artifactId>cacheflow-spring-boot-starter</artifactId>
-            <version>1.0.0</version>
+            <version>0.2.0-beta</version>
         </dependency>
         
         <!-- Required for CacheFlow AOP support -->

@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Periodic flush task to persist signals from Redis to PostgreSQL with race-condition safety (Lua).
     - Time-decay ranking algorithm (Hacker News style) for feed freshness.
     - Automated tests for curation and ranking logic.
+- **Discord Integration**:
+    - Automated high-signal strategy bot for Discord.
+    - Periodic Celery task to fetch top-ranked content and post formatted embeds to configured channels.
+    - Support for Bot-token-based authentication in `IntegrationService`.
+- **Russian Doll Caching**:
+    - Distributed dependency tracking using Redis sets in Python `content-engine`.
+    - `CacheDependencyTracker` and `FragmentComposer` implementations for composite object invalidation.
+    - Integrated recursive invalidation into `CacheFlowService.evict`.
 
 ## [0.2.0-beta] - 2026-01-12
 

@@ -1,0 +1,33 @@
+# Discord Webhook Integration - Python Dependencies
+# FastAPI web framework for building APIs
+fastapi>=0.104.1
+uvicorn[standard]>=0.24.0
+
+# Pydantic for data validation
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# Security and cryptography
+python-multipart>=0.0.6
+
+# HTTP client for testing
+httpx>=0.25.0
+
+# Logging and monitoring
+structlog>=23.2.0
+
+# Development and testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+pytest-cov>=4.1.0
+
+# Code quality and linting
+black>=23.0.0
+ruff>=0.1.0
+mypy>=1.7.0
+
+# Environment variables
+python-dotenv>=1.0.0
+
+# Optional: For production deployment
+gunicorn>=21.2.0

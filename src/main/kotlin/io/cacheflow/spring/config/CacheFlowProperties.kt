@@ -30,6 +30,7 @@ data class CacheFlowProperties(
     val fastly: FastlyProperties = FastlyProperties(),
     val metrics: MetricsProperties = MetricsProperties(),
     val warming: WarmingProperties = WarmingProperties(),
+    val pubsub: PubSubProperties = PubSubProperties(),
     val baseUrl: String = "https://yourdomain.com",
 ) {
     /**
@@ -41,6 +42,17 @@ data class CacheFlowProperties(
         CAFFEINE,
         CLOUDFLARE,
     }
+
+    /**
+     * Pub/sub configuration for cache invalidation.
+     *
+     * @property enabled Whether pub/sub is enabled
+     * @property channel Channel name for pub/sub
+     */
+    data class PubSubProperties(
+        val enabled: Boolean = false,
+        val channel: String = "cacheflow:invalidation",
+    )
 
     /**
      * Redis-specific configuration properties.

@@ -4,6 +4,7 @@ Enhanced async backend services with caching and performance optimizations
 
 import asyncio
 import uuid
+import random
 from datetime import datetime, timedelta
 from typing import List, Optional, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,7 +12,7 @@ from sqlalchemy import select, update, func, delete
 from sqlalchemy.orm import selectinload
 
 from app.models.content import Source, ContentItem
-from app.schemas.content import ContentResponse
+from app.schemas.content import ContentResponse, ContentCategory
 from app.core.cache import CacheFlowService
 from app.core.curation import curation_service
 
@@ -31,19 +32,20 @@ class ContentService:
         self, db: AsyncSession, skip: int = 0, limit: int = 100, use_cache: bool = True
     ) -> List[ContentResponse]:
         """
-        Get content items with caching support.
+        Get content items with caching support and DB-level ranking.
         """
         cache_key = f"content:list:{skip}:{limit}"
 
         if use_cache:
-            cached_result = self.cache_service.get(cache_key)
+            cached_result = await self.cache_service.get(cache_key)
             if cached_result is not None:
                 return cached_result
 
-        # Use async database operations
+        # Use async database operations with server-side sorting by score
         stmt = (
             select(ContentItem)
             .options(selectinload(ContentItem.source))
+            .order_by(ContentItem.score.desc())
             .offset(skip)
             .limit(limit)
         )
@@ -51,7 +53,7 @@ class ContentService:
         result = await db.execute(stmt)
         items = result.scalars().all()
 
-        # Apply ranking score using curation service
+        # Apply ranking score using curation service for fresh live signals
         enhanced_items = []
         for item in items:
             # Get live signals from Redis
@@ -89,12 +91,12 @@ class ContentService:
             )
             enhanced_items.append(content_response)
 
-        # Sort by score descending
+        # Re-sort only if live signals changed the relative order of the fetched subset
         enhanced_items.sort(key=lambda x: x.score or 0, reverse=True)
 
         # Cache the result
         if use_cache:
-            self.cache_service.put(
+            await self.cache_service.put(
                 cache_key, enhanced_items, ttl=self.cache_ttl, tags=self.cache_tags
             )
 
@@ -109,7 +111,7 @@ class ContentService:
         cache_key = f"content:item:{item_id}"
 
         if use_cache:
-            cached_result = self.cache_service.get(cache_key)
+            cached_result = await self.cache_service.get(cache_key)
             if cached_result is not None:
                 return cached_result
 
@@ -155,11 +157,88 @@ class ContentService:
 
         # Cache the result
         if use_cache:
-            self.cache_service.put(
+            await self.cache_service.put(
                 cache_key, content_response, ttl=self.cache_ttl, tags=self.cache_tags
             )
 
         return content_response
+
+    async def search_content(
+        self,
+        db: AsyncSession,
+        q: Optional[str] = None,
+        category: Optional[str] = None,
+        tags: Optional[List[str]] = None,
+        skip: int = 0,
+        limit: int = 20,
+    ) -> Dict[str, Any]:
+        """
+        Search and filter content items using SQLAlchemy.
+        This is a basic implementation that will be replaced by Elasticsearch.
+        """
+        stmt = select(ContentItem).options(selectinload(ContentItem.source))
+
+        if q:
+            # Simple keyword search on title and description
+            stmt = stmt.where(
+                (ContentItem.title.ilike(f"%{q}%")) | 
+                (ContentItem.description.ilike(f"%{q}%"))
+            )
+
+        if category:
+            stmt = stmt.where(ContentItem.category == category)
+
+        if tags:
+            # Filter items that have at least one of the tags
+            stmt = stmt.where(ContentItem.tags.overlap(tags))
+
+        # Count total matches
+        count_stmt = select(func.count()).select_from(stmt.subquery())
+        total = await db.scalar(count_stmt) or 0
+
+        # Apply sorting and pagination
+        stmt = stmt.order_by(ContentItem.score.desc()).offset(skip).limit(limit)
+        
+        result = await db.execute(stmt)
+        items = result.scalars().all()
+
+        # Map to response models
+        enhanced_items = []
+        for item in items:
+            # Get live signals from Redis
+            redis_signals = curation_service.get_item_signals(item.id)
+            db_signals = item.curation_signals or {"upvotes": 0, "downvotes": 0}
+            
+            total_upvotes = db_signals.get("upvotes", 0) + redis_signals.get("upvotes", 0)
+            total_downvotes = db_signals.get("downvotes", 0) + redis_signals.get("downvotes", 0)
+
+            enhanced_items.append(ContentResponse(
+                id=item.id,
+                title=item.title,
+                description=item.description,
+                url=item.url,
+                source=item.source.type if item.source else None,
+                external_id=item.external_id,
+                author=item.author,
+                published_at=item.published_at,
+                thumbnail_url=item.thumbnail_url,
+                curation_signals={
+                    "upvotes": total_upvotes,
+                    "downvotes": total_downvotes,
+                },
+                score=curation_service.calculate_score(
+                    total_upvotes, total_downvotes, item.published_at or item.created_at
+                ),
+                category=item.category,
+                tags=item.tags or [],
+            ))
+
+        return {
+            "total": total,
+            "items": enhanced_items,
+            "skip": skip,
+            "limit": limit
+        }
 
     async def get_sources(
         self, db: AsyncSession, use_cache: bool = True
@@ -170,7 +249,7 @@ class ContentService:
         cache_key = "content:sources:all"
 
         if use_cache:
-            cached_result = self.cache_service.get(cache_key)
+            cached_result = await self.cache_service.get(cache_key)
             if cached_result is not None:
                 return cached_result
 
@@ -187,14 +266,14 @@ class ContentService:
                 "is_active": source.is_active,
                 "last_scraped_at": source.last_scraped_at,
                 "next_scrape_at": source.next_scrape_at,
-                "frequency_minutes": source.frequency_minutes,
+                "frequency": source.frequency,
             }
             for source in sources
         ]
 
         # Cache the result
         if use_cache:
-            self.cache_service.put(
+            await self.cache_service.put(
                 cache_key, sources_data, ttl=self.cache_ttl, tags={"sources", "api"}
             )
 
@@ -213,15 +292,15 @@ class ContentService:
                 if "*" in key_pattern:
                     # Pattern-based invalidation (would need pattern matching in cache service)
                     # For now, just invalidate by tags
-                    self.cache_service.evict_by_tags("content")
+                    await self.cache_service.evict_by_tags("content")
                 else:
-                    self.cache_service.evict(key_pattern)
+                    await self.cache_service.evict(key_pattern)
 
     async def invalidate_all_content_cache(self):
         """
         Invalidate all content-related cache entries.
         """
-        self.cache_service.evict_by_tags("content")
+        await self.cache_service.evict_by_tags("content")
 
 
 class SourceService:
@@ -232,6 +311,45 @@ class SourceService:
     def __init__(self, cache_service: CacheFlowService):
         self.cache_service = cache_service
         self.cache_ttl = 600  # 10 minutes default TTL for sources
+
+    async def get_sources(
+        self, db: AsyncSession, use_cache: bool = True
+    ) -> List[Dict[str, Any]]:
+        """
+        Get all sources with caching.
+        """
+        cache_key = "content:sources:all"
+
+        if use_cache:
+            cached_result = await self.cache_service.get(cache_key)
+            if cached_result is not None:
+                return cached_result
+
+        stmt = select(Source).where(Source.is_active == True)
+        result = await db.execute(stmt)
+        sources = result.scalars().all()
+
+        sources_data = [
+            {
+                "id": source.id,
+                "type": source.type.value,
+                "name": source.name,
+                "url": source.url,
+                "is_active": source.is_active,
+                "last_scraped_at": source.last_scraped_at,
+                "next_scrape_at": source.next_scrape_at,
+                "frequency": source.frequency,
+            }
+            for source in sources
+        ]
+
+        # Cache the result
+        if use_cache:
+            await self.cache_service.put(
+                cache_key, sources_data, ttl=self.cache_ttl, tags={"sources", "api"}
+            )
+
+        return sources_data
 
     async def get_sources_due_for_scraping(self, db: AsyncSession) -> List[Source]:
         """
@@ -256,20 +374,18 @@ class SourceService:
             raise ValueError(f"Source {source_id} not found")
 
         # Add jitter to prevent thundering herd
-        import random
-
         jitter = random.randint(-5, 5)  # +/- 5 minutes jitter
 
         source.last_scraped_at = datetime.utcnow()
-        source.next_scrape_at = datetime.utcnow() + timedelta(
-            minutes=source.frequency_minutes + jitter
+        source.next_scrape_at = (
+            datetime.utcnow() + source.frequency + timedelta(minutes=jitter)
         )
 
         await db.commit()
         await db.refresh(source)
 
         # Invalidate source cache
-        self.cache_service.evict_by_tags("sources")
+        await self.cache_service.evict_by_tags("sources")
 
         return source
 
@@ -279,7 +395,7 @@ class SourceService:
         """
         cache_key = "content:sources:stats"
 
-        cached_result = self.cache_service.get(cache_key)
+        cached_result = await self.cache_service.get(cache_key)
         if cached_result is not None:
             return cached_result
 
@@ -311,7 +427,7 @@ class SourceService:
         }
 
         # Cache the result
-        self.cache_service.put(
+        await self.cache_service.put(
             cache_key,
             stats,
             ttl=1800,  # 30 minutes TTL for stats
@@ -337,7 +453,7 @@ class AnalyticsService:
         """
         cache_key = f"analytics:content:{days}days"
 
-        cached_result = self.cache_service.get(cache_key)
+        cached_result = await self.cache_service.get(cache_key)
         if cached_result is not None:
             return cached_result
 
@@ -375,7 +491,7 @@ class AnalyticsService:
         }
 
         # Cache the result
-        self.cache_service.put(
+        await self.cache_service.put(
             cache_key,
             analytics,
             ttl=3600,  # 1 hour TTL

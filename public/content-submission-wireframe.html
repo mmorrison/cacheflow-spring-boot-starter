@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Submission UI Wireframe - RiftBound</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .wireframe { border: 2px dashed #666; padding: 2rem; margin: 1rem 0; background: #1a1a2e; }
+        .wireframe-label { background: #9b4dff; color: white; padding: 0.25rem 0.75rem; display: inline-block; margin-bottom: 1rem; font-weight: 600; font-size: 0.85rem; border-radius: 4px; }
+        .wf-card { background: #1e1e30; padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; }
+        .wf-form-group { margin-bottom: 1.25rem; }
+        .wf-label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #a0a0b0; font-size: 0.9rem; }
+        .wf-input, .wf-textarea, .wf-select {
+            width: 100%;
+            background: #151525;
+            border: 1px solid #333;
+            color: #f0f0f5;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        .wf-input:focus, .wf-textarea:focus, .wf-select:focus {
+            outline: none;
+            border-color: #9b4dff;
+        }
+        .wf-textarea { min-height: 120px; resize: vertical; }
+        .wf-checkbox-group { display: flex; flex-direction: column; gap: 0.75rem; }
+        .wf-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.75rem;
+            background: #151525;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+        .wf-checkbox-label:hover { border-color: #9b4dff; }
+        .wf-checkbox-label input { accent-color: #9b4dff; width: 18px; height: 18px; }
+        .wf-checkbox-content { flex: 1; }
+        .wf-checkbox-title { font-weight: 600; color: #f0f0f5; }
+        .wf-checkbox-desc { font-size: 0.8rem; color: #606070; }
+        .wf-upload-zone {
+            border: 2px dashed #333;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .wf-upload-zone:hover { border-color: #9b4dff; background: rgba(155, 77, 255, 0.05); }
+        .wf-upload-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+        .wf-upload-text { color: #a0a0b0; }
+        .wf-upload-hint { font-size: 0.8rem; color: #606070; margin-top: 0.25rem; }
+        .wf-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
+        }
+        .wf-btn-primary { background: #9b4dff; color: white; }
+        .wf-btn-primary:hover { background: #b070ff; box-shadow: 0 0 20px rgba(155, 77, 255, 0.4); }
+        .wf-btn-secondary { background: transparent; border: 1px solid #333; color: #a0a0b0; }
+        .wf-btn-secondary:hover { border-color: #9b4dff; color: #f0f0f5; }
+        .wf-progress { height: 4px; background: #333; border-radius: 2px; margin-bottom: 1rem; overflow: hidden; }
+        .wf-progress-bar { height: 100%; background: linear-gradient(90deg, #9b4dff, #00e5ff); border-radius: 2px; transition: width 0.3s; }
+        .wf-step { display: flex; align-items: center; margin-bottom: 1.5rem; }
+        .wf-step-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 1rem;
+            color: #606070;
+        }
+        .wf-step.active .wf-step-num { background: #9b4dff; color: white; }
+        .wf-step.completed .wf-step-num { background: #00c853; color: white; }
+        .wf-step-title { font-weight: 600; color: #f0f0f5; }
+        
+        @media (max-width: 768px) {
+            .wireframe { padding: 1rem; }
+            .wf-card { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="padding: 2rem;">
+        <h1 style="margin-bottom: 0.5rem;">Design Content Submission UI</h1>
+        <p class="text-muted" style="margin-bottom: 2rem;">STA-53 | UX Designer Wireframes</p>
+        
+        <h2>Web - Multi-Step Form</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">WIREFRAME - WEB DESKTOP (1200px+)</span>
+            
+            <div style="max-width: 600px; margin: 0 auto;">
+                <div class="wf-step active">
+                    <div class="wf-step-num">1</div>
+                    <div class="wf-step-title">Content Type</div>
+                </div>
+                <div class="wf-step">
+                    <div class="wf-step-num">2</div>
+                    <div class="wf-step-title">Details</div>
+                </div>
+                <div class="wf-step">
+                    <div class="wf-step-num">3</div>
+                    <div class="wf-step-title">Media</div>
+                </div>
+                <div class="wf-step">
+                    <div class="wf-step-num">4</div>
+                    <div class="wf-step-title">Review</div>
+                </div>
+                
+                <div class="wf-card">
+                    <h3 style="margin-bottom: 1.5rem;">What are you creating?</h3>
+                    
+                    <div class="wf-checkbox-group">
+                        <label class="wf-checkbox-label">
+                            <input type="radio" name="contentType" checked>
+                            <div class="wf-checkbox-content">
+                                <div class="wf-checkbox-title">📖 Guide</div>
+                                <div class="wf-checkbox-desc">In-depth articles, tutorials, and walkthroughs</div>
+                            </div>
+                        </label>
+                        <label class="wf-checkbox-label">
+                            <input type="radio" name="contentType">
+                            <div class="wf-checkbox-content">
+                                <div class="wf-checkbox-title">🃏 Deck</div>
+                                <div class="wf-checkbox-desc">Card deck builds and strategies</div>
+                            </div>
+                        </label>
+                        <label class="wf-checkbox-label">
+                            <input type="radio" name="contentType">
+                            <div class="wf-checkbox-content">
+                                <div class="wf-checkbox-title">🎬 Video</div>
+                                <div class="wf-checkbox-desc">Video content with title and description</div>
+                            </div>
+                        </label>
+                        <label class="wf-checkbox-label">
+                            <input type="radio" name="contentType">
+                            <div class="wf-checkbox-content">
+                                <div class="wf-checkbox-title">📊 Tier List</div>
+                                <div class="wf-checkbox-desc">Ranked lists and comparisons</div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem;">
+                        <button class="wf-btn wf-btn-secondary">Cancel</button>
+                        <button class="wf-btn wf-btn-primary">Continue</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2>Web - Step 2 Details</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">WIREFRAME - WEB DESKTOP</span>
+            
+            <div style="max-width: 600px; margin: 0 auto;">
+                <div class="wf-step completed">
+                    <div class="wf-step-num">✓</div>
+                    <div class="wf-step-title">Content Type</div>
+                </div>
+                <div class="wf-step active">
+                    <div class="wf-step-num">2</div>
+                    <div class="wf-step-title">Details</div>
+                </div>
+                <div class="wf-step">
+                    <div class="wf-step-num">3</div>
+                    <div class="wf-step-title">Media</div>
+                </div>
+                <div class="wf-step">
+                    <div class="wf-step-num">4</div>
+                    <div class="wf-step-title">Review</div>
+                </div>
+                
+                <div class="wf-card">
+                    <div class="wf-form-group">
+                        <label class="wf-label">Title</label>
+                        <input type="text" class="wf-input" placeholder="e.g., Complete Meta Guide: Season 5 Decks">
+                    </div>
+                    
+                    <div class="wf-form-group">
+                        <label class="wf-label">Description</label>
+                        <textarea class="wf-textarea" placeholder="Describe your content..."></textarea>
+                    </div>
+                    
+                    <div class="wf-form-group">
+                        <label class="wf-label">Category</label>
+                        <select class="wf-select">
+                            <option>Select a category</option>
+                            <option>Strategy</option>
+                            <option>News</option>
+                            <option>Tier List</option>
+                            <option>Deck Build</option>
+                        </select>
+                    </div>
+                    
+                    <div class="wf-form-group">
+                        <label class="wf-label">Tags</label>
+                        <input type="text" class="wf-input" placeholder="Add tags separated by commas">
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem;">
+                        <button class="wf-btn wf-btn-secondary">Back</button>
+                        <button class="wf-btn wf-btn-primary">Continue</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2>Web - Step 3 Media Upload</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">WIREFRAME - WEB DESKTOP</span>
+            
+            <div style="max-width: 600px; margin: 0 auto;">
+                <div class="wf-card">
+                    <div class="wf-form-group">
+                        <label class="wf-label">Cover Image</label>
+                        <div class="wf-upload-zone">
+                            <div class="wf-upload-icon">📁</div>
+                            <div class="wf-upload-text">Drop files here or click to upload</div>
+                            <div class="wf-upload-hint">PNG, JPG up to 10MB. Recommended 1200x630px</div>
+                        </div>
+                    </div>
+                    
+                    <div class="wf-form-group">
+                        <label class="wf-label">Attachments (optional)</label>
+                        <div class="wf-upload-zone" style="border-style: solid; background: #151525;">
+                            <div class="wf-upload-icon">➕</div>
+                            <div class="wf-upload-text">Add more files</div>
+                            <div class="wf-upload-hint">Documents, images, or videos</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem;">
+                        <button class="wf-btn wf-btn-secondary">Back</button>
+                        <button class="wf-btn wf-btn-primary">Continue</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2>Mobile - Single Form</h2>
+        <div class="wireframe" style="max-width: 400px; margin: 0 auto;">
+            <span class="wireframe-label">WIREFRAME - MOBILE (320px - 480px)</span>
+            
+            <div style="background: #0a0a14; padding: 1rem; border-radius: 8px;">
+                <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                    <button style="background: none; border: none; color: #a0a0b0; font-size: 1.25rem; cursor: pointer;">←</button>
+                    <h3 style="flex: 1; text-align: center; margin: 0;">Submit Content</h3>
+                    <div style="width: 24px;"></div>
+                </div>
+                
+                <div class="wf-progress">
+                    <div class="wf-progress-bar" style="width: 25%;"></div>
+                </div>
+                
+                <div class="wf-form-group">
+                    <label class="wf-label">Content Type</label>
+                    <select class="wf-select">
+                        <option>Guide</option>
+                        <option>Deck</option>
+                        <option>Video</option>
+                        <option>Tier List</option>
+                    </select>
+                </div>
+                
+                <div class="wf-form-group">
+                    <label class="wf-label">Title</label>
+                    <input type="text" class="wf-input" placeholder="Enter title">
+                </div>
+                
+                <div class="wf-form-group">
+                    <label class="wf-label">Description</label>
+                    <textarea class="wf-textarea" placeholder="Describe your content..." style="min-height: 80px;"></textarea>
+                </div>
+                
+                <div class="wf-form-group">
+                    <label class="wf-label">Cover Image</label>
+                    <div class="wf-upload-zone" style="padding: 1rem;">
+                        <div class="wf-upload-icon" style="font-size: 1.5rem;">📷</div>
+                        <div class="wf-upload-text" style="font-size: 0.9rem;">Tap to add cover</div>
+                    </div>
+                </div>
+                
+                <button class="wf-btn wf-btn-primary" style="width: 100%;">Submit</button>
+            </div>
+        </div>
+        
+        <h2 style="margin-top: 3rem;">Component Specifications</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">SPECIFICATIONS</span>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #151525;">
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">Component</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">States</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">Behavior</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Step Indicator</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">pending, active, completed</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Active: purple fill, Completed: green with check</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Content Type Card</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, hover, selected</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Selected: purple border + radio check</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Upload Zone</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, hover, dragging, uploading</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Drag: purple dashed border, Show progress bar when uploading</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Primary Button</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, hover, loading, disabled</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Hover: glow effect, Loading: spinner</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

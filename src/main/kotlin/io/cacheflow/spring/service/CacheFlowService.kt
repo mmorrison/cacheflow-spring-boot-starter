@@ -30,7 +30,24 @@ interface CacheFlowService {
      *
      * @param key The cache key to evict
      */
+    @Deprecated("Use evict(key, localOnly=false)", ReplaceWith("evict(key, false)"))
     fun evict(key: String)
+
+    /**
+     * Evicts a set of cache entries.
+     *
+     * @param keys The cache keys to evict
+     * @param localOnly Whether to evict from the local cache only
+     */
+    fun evict(keys: Collection<String>, localOnly: Boolean = false)
+
+    /**
+     * Evicts a specific cache entry.
+     *
+     * @param key The cache key to evict
+     * @param localOnly Whether to evict from the local cache only
+     */
+    fun evict(key: String, localOnly: Boolean = false)
 
     /** Evicts all cache entries. */
     fun evictAll()
@@ -48,6 +65,7 @@ interface CacheFlowService {
      * @param key The cache key to evict
      * @return The evicted entry if it existed
      */
+    @Deprecated("Use evict(key, localOnly=true)", ReplaceWith("evict(key, true)"))
     fun evictLocal(key: String): Any?
 
     /**

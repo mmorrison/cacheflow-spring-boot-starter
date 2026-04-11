@@ -67,10 +67,13 @@ dependencies {
     implementation("io.micrometer:micrometer-core")
     implementation("io.micrometer:micrometer-registry-prometheus")
 
+    implementation("io.github.resilience4j:resilience4j-spring-boot-starter:2.2.0")
+
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
     // mockito-inline is deprecated - inline mocking enabled via mockito-extensions/org.mockito.plugins.MockMaker
     testImplementation("org.mockito.kotlin:mockito-kotlin:5.4.0") // Kotlin-specific mocking support
+
     testImplementation("net.bytebuddy:byte-buddy:1.15.11") // Latest ByteBuddy for Java 21+ support
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 }

@@ -5,6 +5,7 @@ import io.cacheflow.spring.annotation.CacheFlowCached
 import io.cacheflow.spring.annotation.CacheFlowConfig
 import io.cacheflow.spring.annotation.CacheFlowConfigRegistry
 import io.cacheflow.spring.annotation.CacheFlowEvict
+import io.cacheflow.spring.annotation.CacheFlowPut
 import io.cacheflow.spring.dependency.DependencyResolver
 import io.cacheflow.spring.service.CacheFlowService
 import io.cacheflow.spring.versioning.CacheKeyVersioner
@@ -94,6 +95,37 @@ class CacheFlowAspect(
             cacheService.put(key, result, ttl, config.tags.toSet())
         }
         return result
+    }
+
+    /**
+     * Around advice for CacheFlowPut annotation.
+     */
+    @Around("@annotation(io.cacheflow.spring.annotation.CacheFlowPut)")
+    fun aroundPut(joinPoint: ProceedingJoinPoint): Any? {
+        val method = (joinPoint.signature as MethodSignature).method
+        val put = method.getAnnotation(CacheFlowPut::class.java) ?: return joinPoint.proceed()
+
+        val config = resolveConfig(put)
+
+        // Generate cache key
+        val key = cacheKeyGenerator.generateCacheKeyFromExpression(config.key, joinPoint)
+        if (key.isBlank()) return joinPoint.proceed()
+
+        // Always execute method and update cache
+        return executeAndCache(joinPoint, key, config)
+    }
+
+    private fun resolveConfig(put: CacheFlowPut): CacheFlowConfig {
+        if (put.config.isNotBlank()) {
+            val config = configRegistry.get(put.config)
+            if (config != null) return config
+        }
+        return CacheFlowConfig(
+            key = put.key,
+            ttl = put.ttl,
+            tags = put.tags,
+            config = put.config,
+        )
     }
 
     /**

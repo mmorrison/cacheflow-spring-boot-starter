@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iOS App Wireframes - RiftBound</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .wireframe { border: 2px dashed #666; padding: 2rem; margin: 1rem 0; background: #1a1a2e; }
+        .wireframe-label { background: #9b4dff; color: white; padding: 0.25rem 0.75rem; display: inline-block; margin-bottom: 1rem; font-weight: 600; font-size: 0.85rem; border-radius: 4px; }
+        .wf-screen { background: #0a0a14; border-radius: 24px; padding: 1rem; max-width: 375px; margin: 0 auto; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        .wf-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 150px; height: 30px; background: #0a0a14; border-radius: 0 0 16px 16px; z-index: 10; }
+        .wf-header { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; margin-bottom: 1rem; }
+        .wf-logo { font-size: 1.25rem; font-weight: 800; color: #f0f0f5; }
+        .wf-logo span { color: #9b4dff; }
+        .wf-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(45deg, #9b4dff, #00e5ff); }
+        .wf-search { background: #151525; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; color: #606070; font-size: 0.9rem; }
+        .wf-section-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; }
+        .wf-chip-row { display: flex; gap: 0.5rem; overflow-x: auto; margin-bottom: 1.5rem; padding-bottom: 0.5rem; }
+        .wf-chip { background: #1e1e30; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; white-space: nowrap; }
+        .wf-chip.active { background: #9b4dff; color: white; }
+        .wf-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.5rem; }
+        .wf-stat { background: #151525; padding: 1rem; border-radius: 12px; text-align: center; }
+        .wf-stat-value { font-size: 1.5rem; font-weight: 700; color: #9b4dff; }
+        .wf-stat-label { font-size: 0.7rem; color: #606070; }
+        .wf-card { background: #151525; padding: 1rem; border-radius: 12px; margin-bottom: 0.75rem; }
+        .wf-card-image { width: 100%; height: 120px; background: linear-gradient(135deg, #1e1e30 0%, #2a2a40 100%); border-radius: 8px; margin-bottom: 0.75rem; }
+        .wf-card-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.25rem; }
+        .wf-card-meta { font-size: 0.75rem; color: #606070; }
+        .wf-tag { display: inline-block; background: rgba(155, 77, 255, 0.2); color: #b070ff; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; }
+        .wf-tab-bar { display: flex; justify-content: space-around; padding: 0.75rem; background: #151525; border-radius: 16px; margin-top: 1rem; }
+        .wf-tab { display: flex; flex-direction: column; align-items: center; font-size: 0.65rem; color: #606070; }
+        .wf-tab.active { color: #9b4dff; }
+        .wf-tab-icon { font-size: 1.25rem; margin-bottom: 0.25rem; }
+        .wf-fab { position: absolute; bottom: 4rem; right: 1rem; width: 56px; height: 56px; background: linear-gradient(135deg, #9b4dff, #b070ff); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 20px rgba(155, 77, 255, 0.5); }
+        
+        /* Light Theme */
+        .wf-screen.light { background: #f5f5f7; }
+        .wf-screen.light .wf-header .wf-logo { color: #1f2937; }
+        .wf-screen.light .wf-search { background: #e5e5ea; color: #8e8e93; }
+        .wf-screen.light .wf-chip { background: #ffffff; color: #1f2937; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .wf-screen.light .wf-chip.active { background: #4f46e5; color: white; }
+        .wf-screen.light .wf-stat { background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .wf-screen.light .wf-stat-value { color: #4f46e5; }
+        .wf-screen.light .wf-card { background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .wf-screen.light .wf-tab-bar { background: #ffffff; box-shadow: 0 -1px 3px rgba(0,0,0,0.08); }
+        .wf-screen.light .wf-tab { color: #8e8e93; }
+        .wf-screen.light .wf-tab.active { color: #4f46e5; }
+
+        /* Strategy Signal View */
+        .wf-signal-card { background: #151525; border-radius: 12px; padding: 1rem; margin-bottom: 0.75rem; border-left: 3px solid; }
+        .wf-signal-card.hot { border-color: #ff1744; }
+        .wf-signal-card.rising { border-color: #ffab00; }
+        .wf-signal-card.stable { border-color: #00c853; }
+        .wf-signal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .wf-signal-indicator { font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.5rem; border-radius: 4px; }
+        .wf-signal-indicator.hot { background: rgba(255, 23, 68, 0.2); color: #ff1744; }
+        .wf-signal-indicator.rising { background: rgba(255, 171, 0, 0.2); color: #ffab00; }
+        .wf-signal-indicator.stable { background: rgba(0, 200, 83, 0.2); color: #00c853; }
+        .wf-meta-row { display: flex; gap: 1rem; font-size: 0.75rem; color: #606070; margin-top: 0.5rem; }
+        
+        /* Navigation Flow */
+        .wf-flow { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 1rem 0; }
+        .wf-flow-step { background: #1e1e30; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; }
+        .wf-flow-arrow { color: #606070; }
+        
+        @media (max-width: 768px) {
+            .wf-screens-row { display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="padding: 2rem;">
+        <h1 style="margin-bottom: 0.5rem;">Design iOS App Interface</h1>
+        <p class="text-muted" style="margin-bottom: 2rem;">STA-50 | UX Designer Wireframes</p>
+        
+        <h2>Home Feed - Dark Mode</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">WIREFRAME - iOS HOME (DARK)</span>
+            <div class="wf-screen">
+                <div class="wf-notch"></div>
+                <div class="wf-header" style="margin-top: 1rem;">
+                    <div class="wf-logo">RIFT<span>BOUND</span></div>
+                    <div class="wf-avatar"></div>
+                </div>
+                <div class="wf-search">🔍 Search decks, guides, creators...</div>
+                <div class="wf-chip-row">
+                    <span class="wf-chip active">For You</span>
+                    <span class="wf-chip">News</span>
+                    <span class="wf-chip">Strategy</span>
+                    <span class="wf-chip">Creators</span>
+                </div>
+                <div class="wf-section-title">Your Stats</div>
+                <div class="wf-stat-row">
+                    <div class="wf-stat">
+                        <div class="wf-stat-value">5K+</div>
+                        <div class="wf-stat-label">Players</div>
+                    </div>
+                    <div class="wf-stat">
+                        <div class="wf-stat-value">128</div>
+                        <div class="wf-stat-label">Guides</div>
+                    </div>
+                    <div class="wf-stat">
+                        <div class="wf-stat-value">42</div>
+                        <div class="wf-stat-label">Creators</div>
+                    </div>
+                </div>
+                <div class="wf-section-title">Trending</div>
+                <div class="wf-card">
+                    <div class="wf-card-image"></div>
+                    <div class="wf-card-title">Top 10 Budget Decks for Season 5</div>
+                    <div class="wf-card-meta">By DeckMaster • 2h ago</div>
+                    <span class="wf-tag" style="margin-top: 0.5rem;">Strategy</span>
+                </div>
+                <div class="wf-card">
+                    <div class="wf-card-title">Patch 2.4 Notes: Meta Shakeup</div>
+                    <div class="wf-card-meta">By RiftTeam • 5h ago</div>
+                    <span class="wf-tag" style="margin-top: 0.5rem;">News</span>
+                </div>
+                <div class="wf-tab-bar">
+                    <div class="wf-tab active"><span class="wf-tab-icon">🏠</span>Home</div>
+                    <div class="wf-tab"><span class="wf-tab-icon">📰</span>Feed</div>
+                    <div class="wf-tab"><span class="wf-tab-icon">⚔️</span>Strategy</div>
+                    <div class="wf-tab"><span class="wf-tab-icon">🎨</span>Creators</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>Home Feed - Light Mode</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">WIREFRAME - iOS HOME (LIGHT)</span>
+            <div class="wf-screen light">
+                <div class="wf-notch"></div>
+                <div class="wf-header" style="margin-top: 1rem;">
+                    <div class="wf-logo">RIFT<span>BOUND</span></div>
+                    <div class="wf-avatar" style="background: linear-gradient(45deg, #4f46e5, #00d4ff);"></div>
+                </div>
+                <div class="wf-search">🔍 Search decks, guides, creators...</div>
+                <div class="wf-chip-row">
+                    <span class="wf-chip active">For You</span>
+                    <span class="wf-chip">News</span>
+                    <span class="wf-chip">Strategy</span>
+                </div>
+                <div class="wf-stat-row">
+                    <div class="wf-stat">
+                        <div class="wf-stat-value">5K+</div>
+                        <div class="wf-stat-label">Players</div>
+                    </div>
+                    <div class="wf-stat">
+                        <div class="wf-stat-value">128</div>
+                        <div class="wf-stat-label">Guides</div>
+                    </div>
+                    <div class="wf-stat">
+                        <div class="wf-stat-value">42</div>
+                        <div class="wf-stat-label">Creators</div>
+                    </div>
+                </div>
+                <div class="wf-card">
+                    <div class="wf-card-title">Top 10 Budget Decks for Season 5</div>
+                    <div class="wf-card-meta">By DeckMaster • 2h ago</div>
+                </div>
+                <div class="wf-tab-bar">
+                    <div class="wf-tab active"><span class="wf-tab-icon">🏠</span>Home</div>
+                    <div class="wf-tab"><span class="wf-tab-icon">📰</span>Feed</div>
+                    <div class="wf-tab"><span class="wf-tab-icon">⚔️</span>Strategy</div>
+                    <div class="wf-tab"><span class="wf-tab-icon">🎨</span>Creators</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>Strategy Signal View</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">WIREFRAME - STRATEGY SIGNALS</span>
+            <div class="wf-screen">
+                <div class="wf-notch"></div>
+                <div class="wf-header" style="margin-top: 1rem;">
+                    <div class="wf-logo">⚔️ Strategy</div>
+                    <div class="wf-avatar"></div>
+                </div>
+                <div class="wf-chip-row">
+                    <span class="wf-chip active">Meta Signals</span>
+                    <span class="wf-chip">Deck Guides</span>
+                    <span class="wf-chip">Card Analysis</span>
+                </div>
+                <div class="wf-signal-card hot">
+                    <div class="wf-signal-header">
+                        <div class="wf-card-title">Shadow Strike Aggro</div>
+                        <span class="wf-signal-indicator hot">🔥 HOT</span>
+                    </div>
+                    <div class="wf-card-meta">Win rate up 12% this week</div>
+                    <div class="wf-meta-row">
+                        <span>📈 58% WR</span>
+                        <span>🕐 4.2 min avg</span>
+                        <span>💎 Budget</span>
+                    </div>
+                </div>
+                <div class="wf-signal-card rising">
+                    <div class="wf-signal-header">
+                        <div class="wf-card-title">Frost Control</div>
+                        <span class="wf-signal-indicator rising">📈 RISING</span>
+                    </div>
+                    <div class="wf-card-meta">Pick rate up 24%</div>
+                    <div class="wf-meta-row">
+                        <span>📈 52% WR</span>
+                        <span>🕐 8.5 min avg</span>
+                        <span>💎💎 Mid-tier</span>
+                    </div>
+                </div>
+                <div class="wf-signal-card stable">
+                    <div class="wf-signal-header">
+                        <div class="wf-card-title">Nature Ramp</div>
+                        <span class="wf-signal-indicator stable">✓ STABLE</span>
+                    </div>
+                    <div class="wf-card-meta">Consistent performer</div>
+                    <div class="wf-meta-row">
+                        <span>📈 51% WR</span>
+                        <span>🕐 6.1 min avg</span>
+                        <span>💎💎💎 Premium</span>
+                    </div>
+                </div>
+                <div class="wf-tab-bar">
+                    <div class="wf-tab"><span class="wf-tab-icon">🏠</span>Home</div>
+                    <div class="wf-tab"><span class="wf-tab-icon">📰</span>Feed</div>
+                    <div class="wf-tab active"><span class="wf-tab-icon">⚔️</span>Strategy</div>
+                    <div class="wf-tab"><span class="wf-tab-icon">🎨</span>Creators</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>Content Categories Navigation</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">NAVIGATION FLOW</span>
+            <div class="wf-flow">
+                <div class="wf-flow-step">Home</div>
+                <span class="wf-flow-arrow">→</span>
+                <div class="wf-flow-step">Category Select</div>
+                <span class="wf-flow-arrow">→</span>
+                <div class="wf-flow-step">Content List</div>
+                <span class="wf-flow-arrow">→</span>
+                <div class="wf-flow-step">Detail View</div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                <div>
+                    <h4 style="margin-bottom: 0.5rem;">Category Tabs</h4>
+                    <ul style="color: #a0a0b0; font-size: 0.9rem; padding-left: 1.5rem;">
+                        <li>For You (default)</li>
+                        <li>News & Announcements</li>
+                        <li>Strategy & Deck Guides</li>
+                        <li>Card Reviews</li>
+                        <li>Beginner Resources</li>
+                        <li>Competitive Meta</li>
+                        <li>Lore & Flavor</li>
+                        <li>Creator Spotlight</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 0.5rem;">User Actions</h4>
+                    <ul style="color: #a0a0b0; font-size: 0.9rem; padding-left: 1.5rem;">
+                        <li>Save content (bookmark)</li>
+                        <li>Share with社区</li>
+                        <li>Upvote/downvote</li>
+                        <li>Follow creators</li>
+                        <li>Filter by format</li>
+                        <li>Sort by recency</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <h2>Component Specifications</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">SPECIFICATIONS</span>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #151525;">
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">Component</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">States</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">Behavior</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Tab Bar Item</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, active, disabled</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Active: primary color, tap feedback with scale</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Category Chip</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, active, pressed</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Active: filled background, horizontal scroll in overflow</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Signal Card</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">hot, rising, stable</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Left border color indicates signal type</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Stat Card</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, loading, error</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Skeleton during fetch, tap to refresh</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Content Card</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, pressed, read</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Pressed: scale 0.98, opacity 0.7 when read</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

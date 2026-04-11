@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RiftBound - Search Dashboard</title>
+    <!-- RiftBound Design System v1.0 -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #0a0a0f;
+            color: #f0f0f5;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            margin-bottom: 3rem;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #9b4dff;
+            margin-bottom: 0.5rem;
+        }
+        
+        .logo span {
+            color: #00e5ff;
+        }
+        
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #151525;
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            transition: border-color 0.2s;
+        }
+        
+        .search-bar:focus-within {
+            border-color: #9b4dff;
+            box-shadow: 0 0 20px rgba(155, 77, 255, 0.3);
+        }
+        
+        .search-icon {
+            font-size: 1.25rem;
+            margin-right: 0.75rem;
+            color: #606070;
+        }
+        
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #f0f0f5;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .search-input::placeholder {
+            color: #606070;
+        }
+        
+        .search-button {
+            background: #9b4dff;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        
+        .search-button:hover {
+            background: #8a3fee;
+        }
+        
+        .search-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+        
+        .filter-chip {
+            background: #151525;
+            border: 1px solid #333;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #a0a0b0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .filter-chip:hover {
+            border-color: #9b4dff;
+            color: #f0f0f5;
+        }
+        
+        .filter-chip.active {
+            background: #9b4dff;
+            border-color: #9b4dff;
+            color: white;
+        }
+        
+        .search-results {
+            margin-top: 2rem;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .results-count {
+            color: #a0a0b0;
+            font-size: 0.9rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #a0a0b0;
+        }
+        
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff6b6b;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .result-item {
+            background: #151525;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+        
+        .result-item:hover {
+            transform: translateY(-2px);
+            background: #1e1e30;
+        }
+        
+        .result-thumb {
+            width: 80px;
+            height: 60px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #9b4dff, #00e5ff);
+            flex-shrink: 0;
+        }
+        
+        .result-content {
+            flex: 1;
+        }
+        
+        .result-type {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #00e5ff;
+            margin-bottom: 0.25rem;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: #f0f0f5;
+        }
+        
+        .result-meta {
+            font-size: 0.8rem;
+            color: #606070;
+        }
+        
+        .result-tag {
+            background: rgba(155, 77, 255, 0.2);
+            color: #b070ff;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+        
+        .page-button {
+            background: #151525;
+            border: 1px solid #333;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            color: #a0a0b0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .page-button:hover {
+            border-color: #9b4dff;
+            color: #f0f0f5;
+        }
+        
+        .page-button.active {
+            background: #9b4dff;
+            border-color: #9b4dff;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .result-thumb {
+                width: 60px;
+                height: 45px;
+            }
+            
+            .search-filters {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">RIFT<span>BOUND</span></div>
+            <p>Search guides, decks, creators, and more</p>
+        </header>
+        
+        <div class="search-section">
+            <div class="search-bar">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" placeholder="Search guides, decks, creators..." id="searchInput">
+                <button class="search-button" id="searchButton">Search</button>
+            </div>
+            
+            <div class="search-filters" id="searchFilters">
+                <div class="filter-chip active" data-type="all">All</div>
+                <div class="filter-chip" data-type="guides">Guides</div>
+                <div class="filter-chip" data-type="decks">Decks</div>
+                <div class="filter-chip" data-type="creators">Creators</div>
+                <div class="filter-chip" data-type="news">News</div>
+                <div class="filter-chip" data-type="videos">Videos</div>
+            </div>
+        </div>
+        
+        <div class="search-results" id="searchResults" style="display: none;">
+            <div class="results-header">
+                <h2>Search Results</h2>
+                <span class="results-count" id="resultsCount"></span>
+            </div>
+            
+            <div id="resultsContainer"></div>
+            
+            <div class="pagination" id="pagination"></div>
+        </div>
+        
+        <div class="loading" id="loading" style="display: none;">
+            <div>🔍 Searching...</div>
+        </div>
+    </div>
+
+    <script>
+        // Search functionality
+        class SearchDashboard {
+            constructor() {
+                this.searchInput = document.getElementById('searchInput');
+                this.searchButton = document.getElementById('searchButton');
+                this.searchFilters = document.getElementById('searchFilters');
+                this.searchResults = document.getElementById('searchResults');
+                this.resultsContainer = document.getElementById('resultsContainer');
+                this.resultsCount = document.getElementById('resultsCount');
+                this.pagination = document.getElementById('pagination');
+                this.loading = document.getElementById('loading');
+                
+                this.currentQuery = '';
+                this.currentFilters = ['all'];
+                this.currentPage = 1;
+                this.totalPages = 1;
+                
+                this.init();
+            }
+            
+            init() {
+                this.searchButton.addEventListener('click', () => this.performSearch());
+                this.searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.performSearch();
+                    }
+                });
+                
+                // Filter chip event listeners
+                this.searchFilters.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('filter-chip')) {
+                        this.handleFilterClick(e.target);
+                    }
+                });
+                
+                // Load initial content or show welcome message
+                this.showWelcomeMessage();
+            }
+            
+            handleFilterClick(filterChip) {
+                const filterType = filterChip.dataset.type;
+                
+                if (filterType === 'all') {
+                    // If "All" is clicked, deactivate all other filters
+                    this.searchFilters.querySelectorAll('.filter-chip').forEach(chip => {
+                        chip.classList.remove('active');
+                    });
+                    filterChip.classList.add('active');
+                    this.currentFilters = ['all'];
+                } else {
+                    // Remove "All" filter if it's active
+                    const allFilter = this.searchFilters.querySelector('[data-type="all"]');
+                    allFilter.classList.remove('active');
+                    
+                    // Toggle the clicked filter
+                    filterChip.classList.toggle('active');
+                    
+                    // Update current filters
+                    this.currentFilters = Array.from(this.searchFilters.querySelectorAll('.filter-chip.active'))
+                        .map(chip => chip.dataset.type);
+                    
+                    // If no filters are active, activate "All"
+                    if (this.currentFilters.length === 0) {
+                        allFilter.classList.add('active');
+                        this.currentFilters = ['all'];
+                    }
+                }
+                
+                // If there's a current query, perform search with new filters
+                if (this.currentQuery) {
+                    this.performSearch();
+                }
+            }
+            
+            showWelcomeMessage() {
+                this.resultsContainer.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; color: #a0a0b0;">
+                        <h3>Welcome to RiftBound Search</h3>
+                        <p>Search for guides, decks, creators, news, and videos to find the content you're looking for.</p>
+                        <p style="margin-top: 1rem;">Start typing in the search bar above to begin!</p>
+                    </div>
+                `;
+                this.searchResults.style.display = 'block';
+            }
+            
+            async performSearch() {
+                const query = this.searchInput.value.trim();
+                
+                if (!query) {
+                    this.showWelcomeMessage();
+                    return;
+                }
+                
+                this.currentQuery = query;
+                this.currentPage = 1;
+                
+                this.showLoading();
+                this.hideError();
+                
+                try {
+                    // Build search parameters
+                    const params = new URLSearchParams({
+                        query: query,
+                        page: this.currentPage,
+                        per_page: 10
+                    });
+                    
+                    // Add content type filters if not "all"
+                    if (this.currentFilters.length > 0 && !this.currentFilters.includes('all')) {
+                        this.currentFilters.forEach(filter => {
+                            params.append('content_types', filter.toUpperCase());
+                        });
+                    }
+                    
+                    // Make API call to backend
+                    const response = await fetch(`/api/v1/search?${params}`);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    this.displayResults(data);
+                    
+                } catch (error) {
+                    console.error('Search error:', error);
+                    this.showError('Search failed. Please try again later.');
+                } finally {
+                    this.hideLoading();
+                }
+            }
+            
+            displayResults(data) {
+                this.searchResults.style.display = 'block';
+                
+                // Update results count
+                const totalCount = data.total || 0;
+                const totalPages = Math.ceil(totalCount / 10);
+                this.totalPages = totalPages;
+                
+                this.resultsCount.textContent = `Showing ${data.results?.length || 0} of ${totalCount} results`;
+                
+                // Display results
+                if (data.results && data.results.length > 0) {
+                    this.resultsContainer.innerHTML = data.results.map(item => this.createResultHTML(item)).join('');
+                } else {
+                    this.resultsContainer.innerHTML = `
+                        <div style="text-align: center; padding: 3rem; color: #a0a0b0;">
+                            <p>No results found for "${this.currentQuery}"</p>
+                            <p style="margin-top: 1rem;">Try different keywords or filters.</p>
+                        </div>
+                    `;
+                }
+                
+                // Display pagination if needed
+                if (totalPages > 1) {
+                    this.displayPagination(totalPages);
+                } else {
+                    this.pagination.innerHTML = '';
+                }
+            }
+            
+            createResultHTML(item) {
+                const typeColors = {
+                    'GUIDE': '#00e5ff',
+                    'DECK': '#ff00ff', 
+                    'CREATOR': '#00c853',
+                    'NEWS': '#ff9800',
+                    'VIDEO': '#f44336'
+                };
+                
+                const color = typeColors[item.type] || '#00e5ff';
+                
+                return `
+                    <div class="result-item" onclick="searchDashboard.handleResultClick('${item.id}', '${item.type}')">
+                        <div class="result-thumb" style="background: linear-gradient(135deg, #9b4dff, ${color});"></div>
+                        <div class="result-content">
+                            <div class="result-type" style="color: ${color};">${item.type}</div>
+                            <div class="result-title">${item.title}</div>
+                            <div class="result-meta">
+                                By ${item.author || 'Unknown'} • ${item.views || 0} views • ${this.formatTimeAgo(item.created_at)}
+                            </div>
+                        </div>
+                        ${item.tags && item.tags.length > 0 ? `
+                            <div class="result-tag">${item.tags[0]}</div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+            
+            displayPagination(totalPages) {
+                let paginationHTML = '';
+                
+                // Previous button
+                if (this.currentPage > 1) {
+                    paginationHTML += `<button class="page-button" onclick="searchDashboard.goToPage(${this.currentPage - 1})">Previous</button>`;
+                }
+                
+                // Page numbers
+                for (let i = Math.max(1, this.currentPage - 2); i <= Math.min(totalPages, this.currentPage + 2); i++) {
+                    paginationHTML += `
+                        <button class="page-button ${i === this.currentPage ? 'active' : ''}" 
+                                onclick="searchDashboard.goToPage(${i})">${i}</button>
+                    `;
+                }
+                
+                // Next button
+                if (this.currentPage < totalPages) {
+                    paginationHTML += `<button class="page-button" onclick="searchDashboard.goToPage(${this.currentPage + 1})">Next</button>`;
+                }
+                
+                this.pagination.innerHTML = paginationHTML;
+            }
+            
+            async goToPage(page) {
+                this.currentPage = page;
+                await this.performSearch();
+            }
+            
+            handleResultClick(id, type) {
+                // This would navigate to the detailed view
+                console.log(`Navigating to ${type} with ID: ${id}`);
+                // For now, we'll just log it, but in a real app this would navigate
+            }
+            
+            formatTimeAgo(dateString) {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffInSeconds = Math.floor((now - date) / 1000);
+                
+                if (diffInSeconds < 60) return 'just now';
+                if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} minutes ago`;
+                if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`;
+                if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)} days ago`;
+                
+                return date.toLocaleDateString();
+            }
+            
+            showLoading() {
+                this.loading.style.display = 'block';
+                this.resultsContainer.style.display = 'none';
+            }
+            
+            hideLoading() {
+                this.loading.style.display = 'none';
+                this.resultsContainer.style.display = 'block';
+            }
+            
+            showError(message) {
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error';
+                errorDiv.textContent = message;
+                this.resultsContainer.insertBefore(errorDiv, this.resultsContainer.firstChild);
+            }
+            
+            hideError() {
+                const errorDiv = this.resultsContainer.querySelector('.error');
+                if (errorDiv) {
+                    errorDiv.remove();
+                }
+            }
+        }
+        
+        // Initialize the search dashboard
+        const searchDashboard = new SearchDashboard();
+    </script>
+</body>
+</html>

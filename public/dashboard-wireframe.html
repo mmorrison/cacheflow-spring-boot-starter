@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Wireframe - RiftBound</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .wireframe { border: 2px dashed #666; padding: 2rem; margin: 1rem 0; background: #1a1a2e; }
+        .wireframe-label { background: #9b4dff; color: white; padding: 0.25rem 0.75rem; display: inline-block; margin-bottom: 1rem; font-weight: 600; font-size: 0.85rem; border-radius: 4px; }
+        .wf-sidebar { width: 250px; background: #151525; padding: 1.5rem; border-radius: 8px; }
+        .wf-main { flex: 1; padding: 1.5rem; }
+        .wf-card { background: #1e1e30; padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; }
+        .wf-nav-item { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 0.5rem; color: #a0a0b0; }
+        .wf-nav-item.active { background: #9b4dff; color: white; }
+        .wf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+        .wf-stat { background: #1e1e30; padding: 1.25rem; border-radius: 12px; text-align: center; }
+        .wf-stat-value { font-size: 2rem; font-weight: 700; color: #9b4dff; }
+        .wf-stat-label { font-size: 0.85rem; color: #a0a0b0; margin-top: 0.5rem; }
+        .wf-feed-item { background: #1e1e30; padding: 1rem; border-radius: 8px; margin-bottom: 0.75rem; display: flex; gap: 1rem; align-items: center; }
+        .wf-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(45deg, #9b4dff, #00e5ff); }
+        .wf-content { flex: 1; }
+        .wf-title { font-weight: 600; margin-bottom: 0.25rem; }
+        .wf-meta { font-size: 0.8rem; color: #606070; }
+        .wf-tag { background: rgba(155, 77, 255, 0.2); color: #b070ff; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+        .wf-mobile-header { display: none; }
+        .wf-hamburger { display: none; }
+        
+        @media (max-width: 768px) {
+            .wireframe { padding: 1rem; }
+            .wf-layout { display: none; }
+            .wf-mobile-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: #151525; border-radius: 8px; margin-bottom: 1rem; }
+            .wf-hamburger { width: 24px; height: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+            .wf-hamburger span { display: block; height: 2px; background: white; border-radius: 2px; }
+            .wf-mobile-layout { display: block; }
+            .wf-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="padding: 2rem;">
+        <h1 style="margin-bottom: 0.5rem;">Design Web Dashboard Layouts</h1>
+        <p class="text-muted" style="margin-bottom: 2rem;">STA-49 | UX Designer Wireframes</p>
+        
+        <h2>Desktop Dashboard Wireframe</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">WIREFRAME - DESKTOP (1200px+)</span>
+            <div class="wf-layout" style="display: flex; gap: 1.5rem;">
+                <div class="wf-sidebar">
+                    <div class="logo" style="margin-bottom: 2rem;">RIFT<span>BOUND</span></div>
+                    <div class="wf-nav-item active">📊 Dashboard</div>
+                    <div class="wf-nav-item">📰 News Feed</div>
+                    <div class="wf-nav-item">⚔️ Strategy</div>
+                    <div class="wf-nav-item">🎨 Creators</div>
+                    <div class="wf-nav-item">🔔 Notifications</div>
+                    <div class="wf-nav-item" style="margin-top: 2rem;">⚙️ Settings</div>
+                </div>
+                <div class="wf-main">
+                    <h3 style="margin-bottom: 1.5rem;">Welcome back, Commander</h3>
+                    <div class="wf-grid">
+                        <div class="wf-stat">
+                            <div class="wf-stat-value">5,247</div>
+                            <div class="wf-stat-label">Active Players</div>
+                        </div>
+                        <div class="wf-stat">
+                            <div class="wf-stat-value">128</div>
+                            <div class="wf-stat-label">New Guides</div>
+                        </div>
+                        <div class="wf-stat">
+                            <div class="wf-stat-value">42</div>
+                            <div class="wf-stat-label">Creator Updates</div>
+                        </div>
+                    </div>
+                    <h4 style="margin-bottom: 1rem;">Trending Content</h4>
+                    <div class="wf-feed-item">
+                        <div class="wf-avatar"></div>
+                        <div class="wf-content">
+                            <div class="wf-title">Top 10 Budget Decks for Season 5</div>
+                            <div class="wf-meta">By DeckMaster • 2 hours ago</div>
+                        </div>
+                        <span class="wf-tag">Strategy</span>
+                    </div>
+                    <div class="wf-feed-item">
+                        <div class="wf-avatar"></div>
+                        <div class="wf-content">
+                            <div class="wf-title">Patch 2.4 Notes: Meta Shakeup</div>
+                            <div class="wf-meta">By RiftTeam • 5 hours ago</div>
+                        </div>
+                        <span class="wf-tag">News</span>
+                    </div>
+                    <div class="wf-feed-item">
+                        <div class="wf-avatar"></div>
+                        <div class="wf-content">
+                            <div class="wf-title">Creator Spotlight: StormRider</div>
+                            <div class="wf-meta">By Community • 1 day ago</div>
+                        </div>
+                        <span class="wf-tag">Creators</span>
+                    </div>
+                </div>
+            </div>
+            <div class="wf-mobile-layout" style="display: none;">
+                <div class="wf-mobile-header">
+                    <div class="wf-hamburger"><span></span><span></span><span></span></div>
+                    <div class="logo">RIFT<span>BOUND</span></div>
+                    <div class="wf-avatar" style="width: 32px; height: 32px;"></div>
+                </div>
+                <div class="wf-card">
+                    <div class="wf-stat">
+                        <div class="wf-stat-value">5,247</div>
+                        <div class="wf-stat-label">Active Players</div>
+                    </div>
+                </div>
+                <h4 style="margin: 1rem 0;">Trending</h4>
+                <div class="wf-feed-item">
+                    <div class="wf-avatar"></div>
+                    <div class="wf-content">
+                        <div class="wf-title">Top 10 Budget Decks</div>
+                        <div class="wf-meta">By DeckMaster</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2>Mobile Dashboard Wireframe</h2>
+        <div class="wireframe" style="max-width: 400px; margin: 0 auto;">
+            <span class="wireframe-label">WIREFRAME - MOBILE (320px - 480px)</span>
+            <div style="background: #0a0a14; padding: 1rem; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <div class="logo" style="font-size: 1.25rem;">RIFT<span>BOUND</span></div>
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(45deg, #9b4dff, #00e5ff);"></div>
+                </div>
+                <div style="background: #151525; padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center;">
+                        <div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #9b4dff;">5K+</div>
+                            <div style="font-size: 0.7rem; color: #606070;">Players</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #00e5ff;">128</div>
+                            <div style="font-size: 0.7rem; color: #606070;">Guides</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #ff00ff;">42</div>
+                            <div style="font-size: 0.7rem; color: #606070;">Creators</div>
+                        </div>
+                    </div>
+                </div>
+                <h4 style="margin-bottom: 1rem; font-size: 1rem;">For You</h4>
+                <div style="background: #1e1e30; padding: 1rem; border-radius: 12px; margin-bottom: 0.75rem;">
+                    <div style="display: flex; gap: 0.75rem; align-items: center;">
+                        <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(45deg, #9b4dff, #00e5ff);"></div>
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.9rem;">Top 10 Budget Decks</div>
+                            <div style="font-size: 0.75rem; color: #606070;">DeckMaster • 2h ago</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="background: #1e1e30; padding: 1rem; border-radius: 12px; margin-bottom: 0.75rem;">
+                    <div style="display: flex; gap: 0.75rem; align-items: center;">
+                        <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(45deg, #ff00ff, #00e5ff);"></div>
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.9rem;">Patch 2.4 Analysis</div>
+                            <div style="font-size: 0.75rem; color: #606070;">RiftTeam • 5h ago</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-around; padding: 1rem; background: #151525; border-radius: 12px; margin-top: 1rem;">
+                    <span style="font-size: 1.25rem;">📊</span>
+                    <span style="font-size: 1.25rem;">📰</span>
+                    <span style="font-size: 1.25rem;">⚔️</span>
+                    <span style="font-size: 1.25rem;">🎨</span>
+                </div>
+            </div>
+        </div>
+        
+        <h2 style="margin-top: 3rem;">Component Specifications</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">SPECIFICATIONS</span>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #151525;">
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">Component</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">States</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">Behavior</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Navigation Item</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, hover, active</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Active: bg #9b4dff, hover: bg rgba(155,77,255,0.1)</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Stat Card</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, loading</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Skeleton loader during fetch</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Feed Item</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, hover, read</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Hover: translateY(-2px), opacity 0.7 when read</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Tag</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Strategy, News, Creators</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Color-coded by category</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

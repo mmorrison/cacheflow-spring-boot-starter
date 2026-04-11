@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search UI Wireframe - RiftBound</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .wireframe { border: 2px dashed #666; padding: 2rem; margin: 1rem 0; background: #1a1a2e; }
+        .wireframe-label { background: #9b4dff; color: white; padding: 0.25rem 0.75rem; display: inline-block; margin-bottom: 1rem; font-weight: 600; font-size: 0.85rem; border-radius: 4px; }
+        .wf-card { background: #1e1e30; padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; }
+        .wf-tag { background: rgba(155, 77, 255, 0.2); color: #b070ff; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+        
+        .wf-search-bar {
+            display: flex;
+            align-items: center;
+            background: #151525;
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            transition: border-color 0.2s;
+        }
+        .wf-search-bar:focus-within {
+            border-color: #9b4dff;
+            box-shadow: 0 0 20px rgba(155, 77, 255, 0.3);
+        }
+        .wf-search-icon { font-size: 1.25rem; margin-right: 0.75rem; color: #606070; }
+        .wf-search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #f0f0f5;
+            font-size: 1rem;
+            outline: none;
+        }
+        .wf-search-input::placeholder { color: #606070; }
+        .wf-search-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .wf-filter-chip {
+            background: #151525;
+            border: 1px solid #333;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #a0a0b0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .wf-filter-chip:hover { border-color: #9b4dff; color: #f0f0f5; }
+        .wf-filter-chip.active {
+            background: #9b4dff;
+            border-color: #9b4dff;
+            color: white;
+        }
+        .wf-result-item {
+            background: #151525;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+        .wf-result-item:hover {
+            transform: translateY(-2px);
+            background: #1e1e30;
+        }
+        .wf-result-thumb {
+            width: 80px;
+            height: 60px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #9b4dff, #00e5ff);
+            flex-shrink: 0;
+        }
+        .wf-result-content { flex: 1; }
+        .wf-result-title { font-weight: 600; margin-bottom: 0.25rem; }
+        .wf-result-meta { font-size: 0.8rem; color: #606070; }
+        .wf-result-type {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #00e5ff;
+        }
+        
+        @media (max-width: 768px) {
+            .wireframe { padding: 1rem; }
+            .wf-result-thumb { width: 60px; height: 45px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="padding: 2rem;">
+        <h1 style="margin-bottom: 0.5rem;">Design Search UI</h1>
+        <p class="text-muted" style="margin-bottom: 2rem;">STA-53 | UX Designer Wireframes</p>
+        
+        <h2>Web Search - Desktop</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">WIREFRAME - WEB DESKTOP (1200px+)</span>
+            
+            <div class="wf-search-bar">
+                <span class="wf-search-icon">🔍</span>
+                <input type="text" class="wf-search-input" placeholder="Search guides, decks, creators...">
+                <button style="background: #9b4dff; border: none; padding: 0.5rem 1rem; border-radius: 8px; color: white; cursor: pointer;">Search</button>
+            </div>
+            
+            <div class="wf-search-filters">
+                <span class="wf-filter-chip active">All</span>
+                <span class="wf-filter-chip">Guides</span>
+                <span class="wf-filter-chip">Decks</span>
+                <span class="wf-filter-chip">Creators</span>
+                <span class="wf-filter-chip">News</span>
+                <span class="wf-filter-chip">Videos</span>
+            </div>
+            
+            <div class="wf-result-item">
+                <div class="wf-result-thumb"></div>
+                <div class="wf-result-content">
+                    <div class="wf-result-type">Guide</div>
+                    <div class="wf-result-title">Complete Meta Guide: Best Decks for Season 5</div>
+                    <div class="wf-result-meta">By DeckMaster • 2.4K views • 2 hours ago</div>
+                </div>
+                <span class="wf-tag">Strategy</span>
+            </div>
+            
+            <div class="wf-result-item">
+                <div class="wf-result-thumb" style="background: linear-gradient(135deg, #ff00ff, #00e5ff);"></div>
+                <div class="wf-result-content">
+                    <div class="wf-result-type">Deck</div>
+                    <div class="wf-result-title">Budget Dragon Aggro</div>
+                    <div class="wf-result-meta">By StormRider • 1.8K views • 1 day ago</div>
+                </div>
+                <span class="wf-tag">Deck</span>
+            </div>
+            
+            <div class="wf-result-item">
+                <div class="wf-result-thumb" style="background: linear-gradient(135deg, #00c853, #00e5ff);"></div>
+                <div class="wf-result-content">
+                    <div class="wf-result-type">Creator</div>
+                    <div class="wf-result-title">StormRider</div>
+                    <div class="wf-result-meta">15.2K followers • 42 guides</div>
+                </div>
+                <span class="wf-tag">Creator</span>
+            </div>
+        </div>
+        
+        <h2>Web Search - Mobile</h2>
+        <div class="wireframe" style="max-width: 400px; margin: 0 auto;">
+            <span class="wireframe-label">WIREFRAME - MOBILE (320px - 480px)</span>
+            
+            <div style="background: #0a0a14; padding: 1rem; border-radius: 8px;">
+                <div class="wf-search-bar" style="margin-bottom: 0.75rem;">
+                    <span class="wf-search-icon">🔍</span>
+                    <input type="text" class="wf-search-input" placeholder="Search...">
+                </div>
+                
+                <div class="wf-search-filters" style="margin-bottom: 0.75rem;">
+                    <span class="wf-filter-chip active" style="font-size: 0.75rem; padding: 0.4rem 0.75rem;">All</span>
+                    <span class="wf-filter-chip" style="font-size: 0.75rem; padding: 0.4rem 0.75rem;">Guides</span>
+                    <span class="wf-filter-chip" style="font-size: 0.75rem; padding: 0.4rem 0.75rem;">Decks</span>
+                </div>
+                
+                <div class="wf-result-item" style="padding: 0.75rem;">
+                    <div class="wf-result-thumb" style="width: 50px; height: 40px;"></div>
+                    <div class="wf-result-content">
+                        <div class="wf-result-title" style="font-size: 0.9rem;">Meta Guide Season 5</div>
+                        <div class="wf-result-meta" style="font-size: 0.7rem;">DeckMaster • 2.4K views</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2 style="margin-top: 3rem;">Filter Panel - Desktop</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">FILTERS SIDEBAR</span>
+            <div style="display: flex; gap: 1.5rem;">
+                <div style="width: 250px; flex-shrink: 0;">
+                    <div class="wf-card">
+                        <h4 style="margin-bottom: 1rem; font-size: 1rem;">Content Type</h4>
+                        <label style="display: flex; align-items: center; margin-bottom: 0.5rem; color: #a0a0b0;">
+                            <input type="checkbox" style="margin-right: 0.5rem; accent-color: #9b4dff;"> Guides
+                        </label>
+                        <label style="display: flex; align-items: center; margin-bottom: 0.5rem; color: #a0a0b0;">
+                            <input type="checkbox" style="margin-right: 0.5rem; accent-color: #9b4dff;"> Decks
+                        </label>
+                        <label style="display: flex; align-items: center; margin-bottom: 0.5rem; color: #a0a0b0;">
+                            <input type="checkbox" style="margin-right: 0.5rem; accent-color: #9b4dff;"> Creators
+                        </label>
+                    </div>
+                    <div class="wf-card">
+                        <h4 style="margin-bottom: 1rem; font-size: 1rem;">Category</h4>
+                        <label style="display: flex; align-items: center; margin-bottom: 0.5rem; color: #a0a0b0;">
+                            <input type="checkbox" style="margin-right: 0.5rem; accent-color: #9b4dff;"> Strategy
+                        </label>
+                        <label style="display: flex; align-items: center; margin-bottom: 0.5rem; color: #a0a0b0;">
+                            <input type="checkbox" style="margin-right: 0.5rem; accent-color: #9b4dff;"> News
+                        </label>
+                        <label style="display: flex; align-items: center; margin-bottom: 0.5rem; color: #a0a0b0;">
+                            <input type="checkbox" style="margin-right: 0.5rem; accent-color: #9b4dff;"> Tier List
+                        </label>
+                    </div>
+                    <div class="wf-card">
+                        <h4 style="margin-bottom: 1rem; font-size: 1rem;">Sort By</h4>
+                        <select style="width: 100%; background: #151525; border: 1px solid #333; color: #f0f0f5; padding: 0.5rem; border-radius: 8px;">
+                            <option>Most Relevant</option>
+                            <option>Most Recent</option>
+                            <option>Most Popular</option>
+                            <option>Highest Rated</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="flex: 1;">
+                    <div class="wf-result-item">
+                        <div class="wf-result-thumb"></div>
+                        <div class="wf-result-content">
+                            <div class="wf-result-type">Guide</div>
+                            <div class="wf-result-title">Complete Meta Guide: Best Decks for Season 5</div>
+                            <div class="wf-result-meta">By DeckMaster • 2.4K views • 2 hours ago</div>
+                        </div>
+                        <span class="wf-tag">Strategy</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2 style="margin-top: 3rem;">Component Specifications</h2>
+        <div class="wireframe">
+            <span class="wireframe-label">SPECIFICATIONS</span>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #151525;">
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">Component</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">States</th>
+                        <th style="padding: 1rem; text-align: left; border-bottom: 1px solid #333;">Behavior</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Search Bar</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, focus, typing, loading</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Focus: border glow purple, type: show clear button</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Filter Chip</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, hover, active</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Active: filled purple bg, toggle on tap</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Result Item</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">default, hover, loading</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Hover: lift + bg change, skeleton when loading</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Checkbox Filter</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">unchecked, checked, indeterminate</td>
+                        <td style="padding: 1rem; border-bottom: 1px solid #333;">Purple accent on check, instant filter apply</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

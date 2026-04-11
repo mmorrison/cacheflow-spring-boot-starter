@@ -2,11 +2,11 @@ package com.riftbound.webhook.service;
 
 import com.riftbound.webhook.model.DiscordWebhookEvent;
 import com.riftbound.webhook.model.User;
+import io.cacheflow.spring.annotation.CacheFlow;
+import io.cacheflow.spring.annotation.CacheFlowEvict;
+import io.cacheflow.spring.annotation.CacheFlowPut;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -25,7 +25,7 @@ public class CacheService {
     /**
      * Cache user data by user ID
      */
-    @Cacheable(value = "users", key = "#userId")
+    @CacheFlow(key = "'users:' + #userId")
     public User getUser(String userId) {
         logger.debug("Cache miss for user: {}, fetching from source", userId);
         // This would typically fetch from a database
@@ -36,7 +36,7 @@ public class CacheService {
     /**
      * Update user cache
      */
-    @CachePut(value = "users", key = "#user.id")
+    @CacheFlowPut(key = "'users:' + #user.id")
     public User updateUser(User user) {
         logger.debug("Updating user cache: {}", user.getUsername());
         return user;
@@ -45,7 +45,7 @@ public class CacheService {
     /**
      * Cache webhook events by event ID to prevent duplicate processing
      */
-    @Cacheable(value = "webhookEvents", key = "#eventId")
+    @CacheFlow(key = "'webhookEvents:' + #eventId")
     public boolean isEventProcessed(String eventId) {
         logger.debug("Checking if event {} is processed", eventId);
         return false; // Default to not processed, will be cached when first processed
@@ -54,7 +54,7 @@ public class CacheService {
     /**
      * Mark event as processed
      */
-    @CachePut(value = "webhookEvents", key = "#eventId")
+    @CacheFlowPut(key = "'webhookEvents:' + #eventId")
     public boolean markEventProcessed(String eventId) {
         logger.debug("Marking event {} as processed", eventId);
         return true;
@@ -63,7 +63,7 @@ public class CacheService {
     /**
      * Cache content submissions with Russian Doll pattern
      */
-    @Cacheable(value = "contentSubmissions", key = "#submissionId")
+    @CacheFlow(key = "'contentSubmissions:' + #submissionId")
     public Object getContentSubmission(String submissionId) {
         logger.debug("Cache miss for content submission: {}", submissionId);
         return null;
@@ -72,7 +72,7 @@ public class CacheService {
     /**
      * Update content submission cache
      */
-    @CachePut(value = "contentSubmissions", key = "#submissionId")
+    @CacheFlowPut(key = "'contentSubmissions:' + #submissionId")
     public Object updateContentSubmission(String submissionId, Object submission) {
         logger.debug("Updating content submission cache: {}", submissionId);
         return submission;
@@ -114,7 +114,7 @@ public class CacheService {
     /**
      * Clear specific cache entries
      */
-    @CacheEvict(value = "users", key = "#userId")
+    @CacheFlowEvict(key = "'users:' + #userId")
     public void evictUser(String userId) {
         logger.debug("Evicting user from cache: {}", userId);
     }
@@ -122,7 +122,7 @@ public class CacheService {
     /**
      * Clear all webhook event cache (use with caution)
      */
-    @CacheEvict(value = "webhookEvents", allEntries = true)
+    @CacheFlowEvict(allEntries = true)
     public void evictAllWebhookEvents() {
         logger.warn("Evicting all webhook events from cache");
     }
@@ -130,7 +130,7 @@ public class CacheService {
     /**
      * Clear specific content submission
      */
-    @CacheEvict(value = "contentSubmissions", key = "#submissionId")
+    @CacheFlowEvict(key = "'contentSubmissions:' + #submissionId")
     public void evictContentSubmission(String submissionId) {
         logger.debug("Evicting content submission from cache: {}", submissionId);
     }
