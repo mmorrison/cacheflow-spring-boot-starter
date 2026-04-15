@@ -16,7 +16,7 @@ async def test_post_discord_strategy_signals_no_content():
         else None,
     ):
         with patch(
-            "app.core.cache_config.create_cache_service", new_callable=AsyncMock
+            "app.core.cache_config.create_riftbound_cache_service", new_callable=AsyncMock
         ) as mock_create_cache:
             with patch(
                 "app.core.services.ContentService.get_content_items",
@@ -72,7 +72,7 @@ async def test_post_discord_strategy_signals_success():
         else None,
     ):
         with patch(
-            "app.core.cache_config.create_cache_service", new_callable=AsyncMock
+            "app.core.cache_config.create_riftbound_cache_service", new_callable=AsyncMock
         ) as mock_create_cache:
             mock_cache = MagicMock()
             mock_cache.redis_client = AsyncMock()
