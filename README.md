@@ -1,27 +1,60 @@
 # Stacked Deck 🃏
 
-Engineering the future of TCG community platforms.
+**Engineering the future of TCG community platforms.**
 
-## Overview
+Stacked Deck is the core monorepo for the **RiftBound TCG Hub**, a high-signal, community-driven platform for trading card game strategy, content curation, and real-time dissemination. We leverage modern engineering patterns to provide a seamless experience for players, creators, and analysts alike.
 
-Stacked Deck is a monorepo containing the services and applications for the RiftBound TCG Hub. We aim for a high-signal, community-driven platform for strategy, curation, and content dissemination.
+---
 
-## Repository Structure
+## 🏗️ Repository Structure
 
-- **apps/content-engine**: Python/FastAPI backend for content aggregation, curation, and dissemination.
-- **apps/video-engine**: Remotion-based video generation engine for automated shorts and highlights.
-- **apps/ios-app**: Native Swift/SwiftUI mobile application for community members.
-- **apps/web-dashboard**: React-based administrative and analytics panel.
-- **apps/discord-webhook-python**: Python-based integration for Discord strategy signals.
+The Stacked Deck monorepo organizes our services and applications by function:
 
-## Tech Stack
+- **[apps/analytics](/apps/analytics)**: Unified analytics service (Kotlin/Spring Boot) with PostHog and GA4 integration for deep engagement tracking.
+- **[apps/content-engine](/apps/content-engine)**: Core Python/FastAPI backend handling RSS/YouTube aggregation, Russian Doll caching, and content curation logic.
+- **[apps/ios-app](/apps/ios-app)**: Native Swift/SwiftUI mobile application for community members to access the RiftBound feed and strategy signals.
+- **[apps/web-dashboard](/apps/web-dashboard)**: React-based administrative panel for content management and analytics visualization.
+- **[apps/discord-webhook-python](/apps/discord-webhook-python)**: Integration service for delivering strategy signals and alerts directly to Discord.
 
-- **Backend**: Python 3.13, FastAPI, SQLAlchemy (Async), PostgreSQL, Redis.
-- **Video**: Node.js, React, Remotion, TailwindCSS.
-- **Mobile**: Swift, SwiftUI, Combine.
-- **Frontend**: React, TypeScript, Vite.
-- **Auth**: Ory Kratos.
+## 🛠️ Tech Stack
 
-## License
+- **Backend Architecture**: Python 3.13, FastAPI, SQLAlchemy (Async), PostgreSQL, Redis.
+- **Analytics Layer**: Java 24, Spring Boot 3.2, Kotlin 2.2.
+- **Mobile Foundation**: Swift 6, SwiftUI, Combine.
+- **Web Interface**: React 18, TypeScript, Vite, Vanilla CSS.
+- **Infrastructure**: Docker, Ory Kratos (Auth), Elasticsearch (Search).
 
-MIT
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- **Python**: 3.13+
+- **JDK**: 24+
+- **Node.js**: 20+
+- **Docker**: For running infrastructure services (PostgreSQL, Redis, Elasticsearch).
+
+### Setup
+
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/mmorrison/stacked-deck.git
+   cd stacked-deck
+   ```
+
+2. **Spin up infrastructure**:
+   ```bash
+   docker-compose up -d
+   ```
+
+3. **Explore individual apps**:
+   Navigate to any directory in `apps/` to find specific READMEs and setup instructions for that component.
+
+---
+
+## 📜 License
+
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2024 RiftBound Contributors

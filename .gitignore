@@ -4,10 +4,20 @@
 .settings/
 .claude/
 
+# Java / Kotlin
+.gradle/
+.gradle-wrapper/
+.maven/
+build/
+target/
+*.class
+*.jar
+*.war
+*.ear
+
 # Python
 __pycache__/
 *.py[cod]
-*.class
 .pytest_cache/
 .ruff_cache/
 .venv/

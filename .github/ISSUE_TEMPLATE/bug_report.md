@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Create a report to help us improve CacheFlow
+about: Create a report to help us improve Stacked Deck
 title: "[BUG] "
 labels: bug
 assignees: ""
@@ -22,37 +22,21 @@ A clear and concise description of what you expected to happen.
 
 **Environment (please complete the following information):**
 
-- CacheFlow version: [e.g. 1.0.0]
-- Spring Boot version: [e.g. 3.2.0]
-- Java version: [e.g. 17]
-- Kotlin version: [e.g. 1.9.20]
+- Project Component: [e.g. content-engine, ios-app, analytics, web-dashboard]
+- Version: [e.g. 1.0.0]
 - OS: [e.g. macOS, Linux, Windows]
+- Browser (if dashboard): [e.g. Chrome, Firefox]
 
 **Configuration**
 
 ```yaml
 # Please share your relevant configuration (remove sensitive information)
-cacheflow:
-  # your configuration here
 ```
 
-**Code Sample**
-
-```kotlin
-// Please share relevant code that demonstrates the issue
-@Service
-class YourService {
-    @CacheFlow(key = "test")
-    fun yourMethod(): String {
-        return "test"
-    }
-}
-```
-
-**Error Logs**
+**Code Sample or Logs**
 
 ```
-# Please share relevant error logs
+# Please share relevant code or error logs
 ```
 
 **Additional context**

@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for CacheFlow
+about: Suggest an idea for Stacked Deck
 title: "[FEATURE] "
 labels: enhancement
 assignees: ""
@@ -18,26 +18,8 @@ A clear and concise description of any alternative solutions or features you've 
 **Use Case**
 Describe the specific use case or scenario where this feature would be helpful.
 
-**Proposed API**
-If applicable, describe how you envision the API would look:
-
-```kotlin
-// Example of how the feature might be used
-@CacheFlow(key = "example", newFeature = "value")
-fun exampleMethod(): String {
-    return "example"
-}
-```
-
-**Configuration**
-If applicable, describe any configuration options:
-
-```yaml
-cacheflow:
-  new-feature:
-    enabled: true
-    option: value
-```
+**Proposed Implementation**
+If applicable, describe how you envision this might work within our architecture.
 
 **Additional context**
 Add any other context or screenshots about the feature request here.
