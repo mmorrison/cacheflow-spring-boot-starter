@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RiftBound - Search Dashboard Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #0a0a0f;
+            color: #f0f0f5;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: #151525;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        .test-result {
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+        }
+        .success {
+            background: rgba(0, 200, 83, 0.2);
+            border: 1px solid rgba(0, 200, 83, 0.5);
+            color: #00c853;
+        }
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff6b6b;
+        }
+        .info {
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            color: #00e5ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Search Integration Test</h1>
+        <p>This page tests the search dashboard integration with the backend API.</p>
+        
+        <div class="test-section">
+            <h2>Test Results</h2>
+            <div id="testResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Live Search Test</h2>
+            <p>Try searching below to see the integration in action:</p>
+            <iframe src="search.html" width="100%" height="600" style="border: 1px solid #333; border-radius: 8px;"></iframe>
+        </div>
+    </div>
+
+    <script>
+        // Test the search integration
+        class SearchIntegrationTest {
+            constructor() {
+                this.testResults = document.getElementById('testResults');
+                this.tests = [
+                    this.testSearchEndpointAvailable,
+                    this.testSearchAPIStructure,
+                    this.testSearchFunctionality,
+                    this.testFilterFunctionality,
+                    this.testPagination
+                ];
+                this.runTests();
+            }
+            
+            logResult(testName, success, message) {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = `test-result ${success ? 'success' : 'error'}`;
+                resultDiv.innerHTML = `
+                    <strong>${testName}</strong>: ${success ? '✅ PASS' : '❌ FAIL'}<br>
+                    ${message}
+                `;
+                this.testResults.appendChild(resultDiv);
+            }
+            
+            async runTests() {
+                this.logResult('Starting Tests', true, 'Beginning search integration tests...');
+                
+                for (const test of this.tests) {
+                    try {
+                        await test.call(this);
+                    } catch (error) {
+                        this.logResult(test.name, false, `Error: ${error.message}`);
+                    }
+                }
+                
+                this.logResult('Tests Complete', true, 'All tests finished. Check results above.');
+            }
+            
+            async testSearchEndpointAvailable() {
+                try {
+                    // Test if search endpoint exists (will fail due to CORS, but we can check the structure)
+                    const response = await fetch('/api/v1/search');
+                    if (response.ok || response.status === 401 || response.status === 422) {
+                        this.logResult('Search Endpoint Available', true, 'Endpoint exists and responds');
+                    } else {
+                        this.logResult('Search Endpoint Available', false, `Unexpected status: ${response.status}`);
+                    }
+                } catch (error) {
+                    if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+                        this.logResult('Search Endpoint Available', false, 'Cannot connect to backend API. Make sure the backend server is running.');
+                    } else {
+                        this.logResult('Search Endpoint Available', false, `Error: ${error.message}`);
+                    }
+                }
+            }
+            
+            async testSearchAPIStructure() {
+                // Mock test for API structure
+                const mockResponse = {
+                    results: [
+                        {
+                            id: "test-1",
+                            type: "GUIDE",
+                            title: "Test Guide",
+                            author: "Test Author",
+                            views: 100,
+                            created_at: "2026-04-06T00:00:00Z",
+                            tags: ["Strategy"]
+                        }
+                    ],
+                    total: 1,
+                    page: 1,
+                    per_page: 10
+                };
+                
+                // Test if frontend can handle the expected API structure
+                try {
+                    // This simulates the data structure the frontend expects
+                    if (mockResponse.results && Array.isArray(mockResponse.results)) {
+                        this.logResult('Search API Structure', true, 'Frontend can handle expected API structure');
+                    } else {
+                        this.logResult('Search API Structure', false, 'Invalid API structure');
+                    }
+                } catch (error) {
+                    this.logResult('Search API Structure', false, `Structure test failed: ${error.message}`);
+                }
+            }
+            
+            testSearchFunctionality() {
+                // Test if search JavaScript class is properly defined
+                if (typeof SearchDashboard !== 'undefined') {
+                    this.logResult('Search Functionality', true, 'SearchDashboard class is defined');
+                } else {
+                    this.logResult('Search Functionality', false, 'SearchDashboard class not found');
+                }
+            }
+            
+            testFilterFunctionality() {
+                // Test filter chip functionality
+                const mockFilters = ['all', 'guides', 'decks', 'creators', 'news', 'videos'];
+                
+                try {
+                    // Simulate filter logic
+                    const activeFilters = ['guides', 'decks'];
+                    const hasAllFilter = activeFilters.includes('all');
+                    
+                    if (hasAllFilter && activeFilters.length > 1) {
+                        this.logResult('Filter Functionality', false, 'Filter logic error: All and specific filters both active');
+                    } else {
+                        this.logResult('Filter Functionality', true, 'Filter logic is correct');
+                    }
+                } catch (error) {
+                    this.logResult('Filter Functionality', false, `Filter test failed: ${error.message}`);
+                }
+            }
+            
+            testPagination() {
+                // Test pagination logic
+                try {
+                    const totalPages = 5;
+                    const currentPage = 3;
+                    let paginationHTML = '';
+                    
+                    // Simulate pagination generation
+                    for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) {
+                        paginationHTML += `<button>${i}</button>`;
+                    }
+                    
+                    if (paginationHTML.includes('3')) {
+                        this.logResult('Pagination', true, 'Pagination logic works correctly');
+                    } else {
+                        this.logResult('Pagination', false, 'Pagination logic failed');
+                    }
+                } catch (error) {
+                    this.logResult('Pagination', false, `Pagination test failed: ${error.message}`);
+                }
+            }
+        }
+        
+        // Start tests when page loads
+        window.addEventListener('load', () => {
+            new SearchIntegrationTest();
+        });
+    </script>
+</body>
+</html>

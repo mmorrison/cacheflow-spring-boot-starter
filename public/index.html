@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RiftBound | The Heartbeat of the Community</title>
+    <!-- RiftBound Design System v1.0 -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- PostHog Analytics -->
+    <script>
+        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias person_set person_set_once receive_group_set_properties group set_group_properties set_group_properties_once properties_set properties_set_once event_left_button_clicked text_copy_after_user_interaction_stop person_set_properties".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+        posthog.init('PH_PROJECT_API_KEY_PLACEHOLDER', {api_host:'https://app.posthog.com'})
+    </script>
+
+    <!-- Google Analytics 4 (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GA4_MEASUREMENT_ID_PLACEHOLDER"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-GA4_MEASUREMENT_ID_PLACEHOLDER');
+    </script>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">RIFT<span>BOUND</span></div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#community">Community</a></li>
+                <li><a href="search.html">Search</a></li>
+                <li><a href="test-search.html">Test Search</a></li>
+                <li><a href="https://discord.gg/riftbound">Discord</a></li>
+                <li><a href="#join" class="btn btn-secondary">Newsletter</a></li>
+                <li><button id="theme-toggle" class="btn btn-secondary" aria-label="Toggle Theme">Dark Theme</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container hero-content">
+                <h1>The Heartbeat of the <span>RiftBound</span> Community</h1>
+                <p class="subtitle text-muted">Your curated hub for strategy, news, and the best creator content.</p>
+                <div class="cta-group">
+                    <a href="search.html" class="btn btn-primary">🔍 Search Content</a>
+                    <a href="https://discord.gg/riftbound" class="btn btn-secondary">Join Discord</a>
+                    <a href="#join" class="btn btn-outline">Weekly Newsletter</a>
+                    <a href="#features" class="btn btn-outline">Explore Features</a>
+                </div>
+            </div>
+            <div class="hero-bg-accent"></div>
+        </section>
+
+        <section id="problem" class="section dark-bg">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Stop Chasing the Meta</h2>
+                    <p class="text-muted">The RiftBound ecosystem is fragmented. Strategy is buried in Discord, news is scattered across social media, and finding quality creator content is a grind. You're missing the pulse of the game.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Everything You Need, All In One Place</h2>
+                </div>
+                <div class="grid grid-3">
+                    <div class="card">
+                        <div class="icon">📡</div>
+                        <h3>Aggregated Feed</h3>
+                        <p class="text-muted">All your favorite sources—Discord, Twitter, YouTube, and Blogs—in one unified, customizable feed.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">⚖️</div>
+                        <h3>Community Curation</h3>
+                        <p class="text-muted">The best strategy guides and deck lists rise to the top through community voting and expert review.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">🔦</div>
+                        <h3>Creator Spotlight</h3>
+                        <p class="text-muted">Discover and support the voices building the community with dedicated creator profiles and monetization tools.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="community" class="section dark-bg">
+            <div class="container text-center">
+                <h2>Join Over 5,000 Players</h2>
+                <p class="text-muted">The community is already here. Join the top players and creators shaping the future of RiftBound.</p>
+                <div class="social-proof">
+                    <div class="avatars">
+                        <div class="avatar"></div>
+                        <div class="avatar"></div>
+                        <div class="avatar"></div>
+                        <div class="avatar"></div>
+                        <div class="avatar"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="join" class="section join-section">
+            <div class="container text-center">
+                <div class="join-card">
+                    <h2>Get the Weekly Digest</h2>
+                    <p class="text-muted">Stay ahead of the meta with our curated strategy, news, and creator spotlights.</p>
+                    <form class="signup-form">
+                        <input type="email" placeholder="Enter your email" aria-label="Email address" required>
+                        <button type="submit" class="btn btn-primary">Subscribe to Newsletter</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">RIFT<span>BOUND</span></div>
+                <p class="text-muted">&copy; 2026 RiftBound. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="main.js"></script>
+</body>
+</html>

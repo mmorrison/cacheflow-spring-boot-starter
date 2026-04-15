@@ -1,0 +1,7 @@
+/* ABOUTME: Minimal styles for PaperclipPanel (optional: import in app) */
+.paperclip-panel { font-family: Arial, sans-serif; }
+.paperclip-panel .title { font-size: 18px; }
+.paperclip-panel table { width: 100%; border-collapse: collapse; }
+.paperclip-panel th, .paperclip-panel td { padding: 8px 6px; text-align: left; }
+.badge { padding: 4px 8px; border-radius: 9999px; color: #fff; font-size: 12px; }
+.btn { padding: 6px 10px; border-radius: 6px; border: 1px solid #ddd; cursor: pointer; }
