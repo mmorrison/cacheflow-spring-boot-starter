@@ -7,7 +7,7 @@ from typing import Optional
 import redis.asyncio as redis
 from pydantic_settings import BaseSettings
 
-from .cache import CacheFlowService, CacheFlowProperties, EdgeCacheIntegrationService
+from .cache import RiftBoundCacheService, RiftBoundCacheProperties, EdgeCacheIntegrationService
 
 
 class CacheSettings(BaseSettings):
@@ -46,8 +46,8 @@ class CacheSettings(BaseSettings):
         case_sensitive = False
 
 
-def create_cache_properties(settings: CacheSettings) -> CacheFlowProperties:
-    """Create CacheFlowProperties from settings."""
+def create_riftbound_cache_properties(settings: CacheSettings) -> RiftBoundCacheProperties:
+    """Create RiftBoundCacheProperties from settings."""
 
     from .cache import (
         RedisProperties,
@@ -59,7 +59,7 @@ def create_cache_properties(settings: CacheSettings) -> CacheFlowProperties:
         StorageType,
     )
 
-    return CacheFlowProperties(
+    return RiftBoundCacheProperties(
         enabled=settings.cache_enabled,
         default_ttl=settings.cache_default_ttl,
         max_size=settings.cache_max_size,
@@ -118,7 +118,7 @@ async def create_redis_client(settings: CacheSettings) -> Optional[redis.Redis]:
 
 
 def create_edge_cache_service(
-    properties: CacheFlowProperties,
+    properties: RiftBoundCacheProperties,
 ) -> Optional[EdgeCacheIntegrationService]:
     """Create edge cache service if enabled."""
 
@@ -132,19 +132,19 @@ def create_edge_cache_service(
     return EdgeCacheIntegrationService(properties)
 
 
-async def create_cache_service(
+async def create_riftbound_cache_service(
     settings: Optional[CacheSettings] = None,
-) -> CacheFlowService:
-    """Create CacheFlowService with all dependencies."""
+) -> RiftBoundCacheService:
+    """Create RiftBoundCacheService with all dependencies."""
 
     if settings is None:
         settings = CacheSettings()
 
-    properties = create_cache_properties(settings)
+    properties = create_riftbound_cache_properties(settings)
     redis_client = await create_redis_client(settings)
     edge_cache_service = create_edge_cache_service(properties)
 
-    return CacheFlowService(
+    return RiftBoundCacheService(
         properties=properties,
         redis_client=redis_client,
         edge_cache_service=edge_cache_service,
@@ -152,8 +152,8 @@ async def create_cache_service(
 
 
 # FastAPI dependency
-async def get_cache_service() -> CacheFlowService:
+async def get_riftbound_cache_service() -> RiftBoundCacheService:
     """FastAPI dependency for getting cache service."""
     # This would typically use a singleton or app state
     # For now, we'll create a new instance each time
-    return await create_cache_service()
+    return await create_riftbound_cache_service()

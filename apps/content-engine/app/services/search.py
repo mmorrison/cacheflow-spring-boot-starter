@@ -27,16 +27,14 @@ class SearchService:
                             "keyword": {"type": "keyword"}
                         }
                     },
-                    "content": {
-                        "type": "text",
-                        "analyzer": "english"
-                    },
-                    "summary": {
+                    "description": {
                         "type": "text",
                         "analyzer": "english"
                     },
                     "url": {"type": "keyword"},
-                    "content_type": {"type": "keyword"},
+                    "source": {"type": "keyword"},
+                    "external_id": {"type": "keyword"},
+                    "category": {"type": "keyword"},
                     "source_id": {"type": "keyword"},
                     "author": {
                         "type": "text",
@@ -47,7 +45,9 @@ class SearchService:
                     "published_at": {"type": "date"},
                     "tags": {"type": "keyword"},
                     "created_at": {"type": "date"},
-                    "updated_at": {"type": "date"}
+                    "score": {"type": "float"},
+                    "upvotes": {"type": "integer"},
+                    "downvotes": {"type": "integer"}
                 }
             }
         }
@@ -62,16 +62,19 @@ class SearchService:
         doc = {
             "id": str(content_item.id),
             "title": content_item.title,
-            "content": content_item.content or "",
-            "summary": content_item.summary or "",
+            "description": content_item.description or "",
             "url": content_item.url,
-            "content_type": content_item.content_type,
+            "source": content_item.source.type.value if content_item.source else "rss",
+            "external_id": content_item.external_id,
+            "category": content_item.category.value if content_item.category else None,
             "source_id": str(content_item.source_id),
             "author": content_item.author,
             "published_at": content_item.published_at.isoformat() if content_item.published_at else None,
             "tags": content_item.tags or [],
             "created_at": content_item.created_at.isoformat(),
-            "updated_at": content_item.updated_at.isoformat()
+            "score": content_item.score or 0.0,
+            "upvotes": content_item.curation_signals.get("upvotes", 0) if content_item.curation_signals else 0,
+            "downvotes": content_item.curation_signals.get("downvotes", 0) if content_item.curation_signals else 0
         }
         
         await self.elasticsearch.index(
@@ -93,16 +96,19 @@ class SearchService:
                 "_source": {
                     "id": str(item.id),
                     "title": item.title,
-                    "content": item.content or "",
-                    "summary": item.summary or "",
+                    "description": item.description or "",
                     "url": item.url,
-                    "content_type": item.content_type,
+                    "source": item.source.type.value if item.source else "rss",
+                    "external_id": item.external_id,
+                    "category": item.category.value if item.category else None,
                     "source_id": str(item.source_id),
                     "author": item.author,
                     "published_at": item.published_at.isoformat() if item.published_at else None,
                     "tags": item.tags or [],
                     "created_at": item.created_at.isoformat(),
-                    "updated_at": item.updated_at.isoformat()
+                    "score": item.score or 0.0,
+                    "upvotes": item.curation_signals.get("upvotes", 0) if item.curation_signals else 0,
+                    "downvotes": item.curation_signals.get("downvotes", 0) if item.curation_signals else 0
                 }
             }
             actions.append(action)
@@ -118,7 +124,7 @@ class SearchService:
                         {
                             "multi_match": {
                                 "query": search_query.q,
-                                "fields": ["title^3", "content", "summary"],
+                                "fields": ["title^3", "description"],
                                 "type": "best_fields",
                                 "fuzziness": "AUTO"
                             }
@@ -129,7 +135,7 @@ class SearchService:
             "highlight": {
                 "fields": {
                     "title": {},
-                    "content": {"fragment_size": 150}
+                    "description": {"fragment_size": 150}
                 }
             }
         }
@@ -139,7 +145,7 @@ class SearchService:
             if search_query.filters.content_type:
                 query["query"]["bool"]["filter"] = query["query"]["bool"].get("filter", [])
                 query["query"]["bool"]["filter"].append({
-                    "terms": {"content_type": search_query.filters.content_type}
+                    "terms": {"category": search_query.filters.content_type}
                 })
             
             if search_query.filters.source_id:
@@ -207,15 +213,21 @@ class SearchService:
             result = SearchResult(
                 id=source["id"],
                 title=source["title"],
-                content=source["content"],
-                summary=source.get("summary"),
+                description=source.get("description"),
                 url=source.get("url"),
-                content_type=source["content_type"],
-                source_id=source["source_id"],
+                source=source.get("source", "rss"),
+                external_id=source.get("external_id", ""),
                 author=source.get("author"),
                 published_at=source.get("published_at"),
+                thumbnail_url=source.get("thumbnail_url"),
+                curation_signals={
+                    "upvotes": source.get("upvotes", 0),
+                    "downvotes": source.get("downvotes", 0)
+                },
+                score=source.get("score", 0.0),
+                category=source.get("category"),
                 tags=source.get("tags", []),
-                score=hit["_score"],
+                es_score=hit["_score"],
                 highlights=hit.get("highlight")
             )
             results.append(result)

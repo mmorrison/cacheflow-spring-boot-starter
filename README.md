@@ -57,4 +57,4 @@ The Stacked Deck monorepo organizes our services and applications by function:
 
 This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
 
-Copyright (c) 2024 RiftBound Contributors
+Copyright (c) 2026 RiftBound Contributors

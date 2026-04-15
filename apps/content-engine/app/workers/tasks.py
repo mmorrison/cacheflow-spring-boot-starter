@@ -316,11 +316,14 @@ def bulk_index_content():
     """
     import asyncio
     from app.db.session import AsyncSessionLocal
+    from sqlalchemy.orm import selectinload
     
     async def _run():
         async with AsyncSessionLocal() as db:
-            # Get all content items
-            result = await db.execute(select(ContentItem))
+            # Get all content items with source loaded
+            result = await db.execute(
+                select(ContentItem).options(selectinload(ContentItem.source))
+            )
             content_items = result.scalars().all()
             
             if not content_items:
@@ -352,12 +355,15 @@ def index_content_item(content_item_id: str):
     """
     import asyncio
     from app.db.session import AsyncSessionLocal
+    from sqlalchemy.orm import selectinload
     
     async def _run():
         async with AsyncSessionLocal() as db:
-            # Get content item
+            # Get content item with source loaded
             result = await db.execute(
-                select(ContentItem).where(ContentItem.id == content_item_id)
+                select(ContentItem)
+                .options(selectinload(ContentItem.source))
+                .where(ContentItem.id == content_item_id)
             )
             content_item = result.scalars().first()
             

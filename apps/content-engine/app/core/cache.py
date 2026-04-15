@@ -88,7 +88,7 @@ class WarmingProperties(BaseModel):
     enabled: bool = True
 
 
-class CacheFlowProperties(BaseModel):
+class RiftBoundCacheProperties(BaseModel):
     enabled: bool = True
     default_ttl: int = 3600
     max_size: int = 10000
@@ -129,7 +129,7 @@ class CacheMetrics:
 
 
 class EdgeCacheIntegrationService:
-    def __init__(self, properties: CacheFlowProperties):
+    def __init__(self, properties: RiftBoundCacheProperties):
         self.properties = properties
         self.session = None
 
@@ -212,10 +212,10 @@ class RedisCacheInvalidator:
             logger.error(f"Error publishing invalidation message: {e}")
 
 
-class CacheFlowService:
+class RiftBoundCacheService:
     def __init__(
         self,
-        properties: CacheFlowProperties,
+        properties: RiftBoundCacheProperties,
         redis_client: Optional[redis.Redis] = None,
         edge_cache_service: Optional[EdgeCacheIntegrationService] = None,
     ):

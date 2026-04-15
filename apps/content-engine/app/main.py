@@ -20,8 +20,8 @@ from app.schemas.content import (
     ContentResponse,
 )
 from app.core.curation import curation_service
-from app.core.cache import CacheFlowService
-from app.core.cache_config import create_cache_service, CacheSettings
+from app.core.cache import RiftBoundCacheService
+from app.core.cache_config import create_riftbound_cache_service, CacheSettings
 from app.core.services import ContentService, SourceService, AnalyticsService
 from app.core.integrations import (
     IntegrationService,
@@ -41,7 +41,7 @@ app = FastAPI(title="RiftBound Content Aggregation Engine")
 app.add_middleware(KratosAuthMiddleware)
 
 # Global services
-cache_service: Optional[CacheFlowService] = None
+cache_service: Optional[RiftBoundCacheService] = None
 content_service: Optional[ContentService] = None
 source_service: Optional[SourceService] = None
 analytics_service: Optional[AnalyticsService] = None
@@ -74,7 +74,7 @@ async def startup():
         await conn.run_sync(Base.metadata.create_all)
 
     # Initialize services
-    cache_service = await create_cache_service()
+    cache_service = await create_riftbound_cache_service()
     content_service = ContentService(cache_service)
     source_service = SourceService(cache_service)
     analytics_service = AnalyticsService(cache_service)
@@ -107,7 +107,7 @@ async def shutdown():
     print("Services shutdown complete")
 
 
-def get_cache() -> CacheFlowService:
+def get_riftbound_cache() -> RiftBoundCacheService:
     """Dependency to get cache service."""
     if cache_service is None:
         raise HTTPException(status_code=500, detail="Cache service not initialized")
@@ -281,25 +281,6 @@ async def get_content_item(
     return item
 
 
-@app.get("/search")
-async def search_content(
-    q: Optional[str] = Query(None),
-    category: Optional[str] = Query(None),
-    tags: Optional[str] = Query(None),
-    skip: int = Query(0, ge=0),
-    limit: int = Query(20, ge=1, le=100),
-    db: AsyncSession = Depends(get_db),
-    content_svc: ContentService = Depends(get_content_service),
-):
-    """
-    Search and filter content items with multi-criteria support.
-    """
-    tag_list = tags.split(",") if tags else None
-    return await content_svc.search_content(
-        db, q=q, category=category, tags=tag_list, skip=skip, limit=limit
-    )
-
-
 @app.post("/content/{item_id}/upvote")
 async def upvote_content(item_id: uuid.UUID):
     count = curation_service.increment_signal(item_id, "upvotes")
@@ -332,7 +313,7 @@ async def cache_put(
     value: str,
     ttl: Optional[int] = 3600,
     tags: Optional[str] = None,
-    cache: CacheFlowService = Depends(get_cache),
+    cache: RiftBoundCacheService = Depends(get_riftbound_cache),
 ):
     """Store a value in the cache."""
     tag_set = set(tags.split(",")) if tags else set()
@@ -341,7 +322,7 @@ async def cache_put(
 
 
 @app.get("/cache/{key}")
-async def cache_get(key: str, cache: CacheFlowService = Depends(get_cache)):
+async def cache_get(key: str, cache: RiftBoundCacheService = Depends(get_riftbound_cache)):
     """Retrieve a value from the cache."""
     value = await cache.get(key)
     if value is None:
@@ -350,21 +331,21 @@ async def cache_get(key: str, cache: CacheFlowService = Depends(get_cache)):
 
 
 @app.delete("/cache/{key}")
-async def cache_delete(key: str, cache: CacheFlowService = Depends(get_cache)):
+async def cache_delete(key: str, cache: RiftBoundCacheService = Depends(get_riftbound_cache)):
     """Delete a specific cache key."""
     await cache.evict(key)
     return {"status": "deleted", "key": key}
 
 
 @app.delete("/cache")
-async def cache_clear(cache: CacheFlowService = Depends(get_cache)):
+async def cache_clear(cache: RiftBoundCacheService = Depends(get_riftbound_cache)):
     """Clear all cache entries."""
     await cache.evict_all()
     return {"status": "cleared"}
 
 
 @app.delete("/cache/by-tags/{tags}")
-async def cache_evict_by_tags(tags: str, cache: CacheFlowService = Depends(get_cache)):
+async def cache_evict_by_tags(tags: str, cache: RiftBoundCacheService = Depends(get_riftbound_cache)):
     """Evict cache entries by tags."""
     tag_list = tags.split(",")
     await cache.evict_by_tags(*tag_list)
@@ -372,19 +353,19 @@ async def cache_evict_by_tags(tags: str, cache: CacheFlowService = Depends(get_c
 
 
 @app.get("/cache/metrics")
-async def cache_metrics(cache: CacheFlowService = Depends(get_cache)):
+async def cache_metrics(cache: RiftBoundCacheService = Depends(get_riftbound_cache)):
     """Get cache metrics."""
     return cache.get_metrics()
 
 
 @app.get("/cache/keys")
-async def cache_keys(cache: CacheFlowService = Depends(get_cache)):
+async def cache_keys(cache: RiftBoundCacheService = Depends(get_riftbound_cache)):
     """Get all cache keys."""
     return {"keys": list(cache.keys())}
 
 
 @app.get("/cache/size")
-async def cache_size(cache: CacheFlowService = Depends(get_cache)):
+async def cache_size(cache: RiftBoundCacheService = Depends(get_riftbound_cache)):
     """Get cache size."""
     return {"size": cache.size()}
 
@@ -665,8 +646,9 @@ async def search_content(
 async def search_content_get(
     q: str = Query(..., min_length=1, description="Search query"),
     content_type: Optional[List[str]] = Query(None, description="Content types to filter by"),
+    category: Optional[str] = Query(None, description="Alias for content_type"),
     source_id: Optional[List[str]] = Query(None, description="Source IDs to filter by"),
-    tags: Optional[List[str]] = Query(None, description="Tags to filter by"),
+    tags: Optional[str] = Query(None, description="Tags to filter by (comma separated)"),
     author: Optional[str] = Query(None, description="Author name to filter by"),
     date_from: Optional[str] = Query(None, description="Start date (ISO format)"),
     date_to: Optional[str] = Query(None, description="End date (ISO format)"),
@@ -676,10 +658,20 @@ async def search_content_get(
     search_svc: SearchService = Depends(get_search_service),
 ):
     """Search content items with GET parameters."""
+    # Resolve content_type/category
+    types = content_type or []
+    if category:
+        types.append(category)
+    
+    # Resolve tags
+    tag_list = None
+    if tags:
+        tag_list = [t.strip() for t in tags.split(",") if t.strip()]
+    
     filters = SearchFilters(
-        content_type=content_type,
+        content_type=types if types else None,
         source_id=source_id,
-        tags=tags,
+        tags=tag_list,
         author=author,
         date_from=date_from,
         date_to=date_to
@@ -687,7 +679,7 @@ async def search_content_get(
     
     search_query = SearchQuery(
         q=q,
-        filters=filters if any([content_type, source_id, tags, author, date_from, date_to]) else None,
+        filters=filters if any([types, source_id, tag_list, author, date_from, date_to]) else None,
         sort_order=sort_order,
         page=page,
         per_page=per_page

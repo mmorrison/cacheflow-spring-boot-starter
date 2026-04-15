@@ -11,7 +11,7 @@ We release patches for security vulnerabilities in the following versions:
 
 ## Reporting a Vulnerability
 
-We take security vulnerabilities seriously. If you discover a security vulnerability in CacheFlow, please report it responsibly.
+We take security vulnerabilities seriously. If you discover a security vulnerability in RiftBound, please report it responsibly.
 
 ### How to Report
 
@@ -28,7 +28,7 @@ When reporting a vulnerability, please include:
 - **Description**: Clear description of the vulnerability
 - **Impact**: Potential impact and affected components
 - **Steps to Reproduce**: Detailed steps to reproduce the issue
-- **Environment**: CacheFlow version, Java version, Spring Boot version
+- **Environment**: RiftBound version, Java version, Spring Boot version
 - **Proof of Concept**: If possible, provide a minimal reproduction case
 - **Suggested Fix**: If you have ideas for fixing the issue
 
@@ -52,7 +52,7 @@ We use the following severity levels:
 
 ### For Users
 
-1. **Keep Updated**: Always use the latest version of CacheFlow
+1. **Keep Updated**: Always use the latest version of RiftBound
 2. **Secure Configuration**: Use secure configuration for cache storage
 3. **Network Security**: Secure Redis and edge cache connections
 4. **Access Control**: Implement proper access controls for management endpoints
@@ -62,7 +62,7 @@ We use the following severity levels:
 
 ```yaml
 # Secure Redis configuration
-cacheflow:
+riftbound:
   redis:
     ssl: true
     password: ${REDIS_PASSWORD}
@@ -75,7 +75,7 @@ management:
       exposure:
         include: health,info,metrics
   endpoint:
-    cacheflow:
+    riftbound:
       enabled: true
       sensitive: true
 ```

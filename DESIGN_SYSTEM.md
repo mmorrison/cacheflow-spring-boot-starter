@@ -86,14 +86,22 @@ Base Unit: `4px`
 ### Cards
 - **Hub Card:** Background `surface`, border `1px solid rgba(255, 255, 255, 0.05)`, border `primary` and lift `5px` on hover.
 
-## 6. Prototyped Components
+## 6. Implementation
 
-- Added a minimal Button component in `ui/design-system/components/button.js` that consumes design tokens.
-- Added a demo page at `ui/design-system/demo-components.html` with a module script `demo-components.js` to render token-driven UI.
-- Tokens surface lives in `ui/design-tokens.json` and token CSS surface lives in `ui/design-system/tokens.css` for quick prototyping.
+Design tokens are implemented natively in each application to ensure platform-appropriate usage while maintaining visual consistency.
 
-## 6. Tokens (Programmatic)
+### Web Dashboard (`apps/web-dashboard`)
+- **CSS Variables:** Defined in `src/index.css` using the `:root` selector.
+- **Utility Classes:** TailwindCSS configuration leverages these variables for consistent styling.
+- **Theme:** Dark-first aesthetic with Rift Purple highlights and glow effects.
 
-- Design tokens are defined in `ui/design-tokens.json` for data-driven usage.
-- CSS variables for quick styling are in `ui/design-system/tokens.css` and can be imported by UI code.
-- A minimal demo is provided in `ui/design-system/demo.html` to visualize tokens.
+### iOS App (`apps/ios-app`)
+- **Theme Engine:** Centralized in `RiftBound/Core/Theme.swift`.
+- **Color Extensions:** custom `Color(hex:)` initializer allows for direct usage of design tokens.
+- **Components:** Swift UI components consume `Theme.Colors` and `Theme.Spacing` for consistent layouts.
+
+## 7. Guidelines
+
+- **Always use tokens:** Never hard-code hex values in application code. Use CSS variables or `Theme.Colors`.
+- **Maintain Contrast:** Ensure text remains readable against deep backgrounds (`bg-dark` / `surface`).
+- **Glow with Purpose:** Reserve `glow-primary` for interactive elements and high-signal indicators.

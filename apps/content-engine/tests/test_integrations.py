@@ -14,13 +14,13 @@ from app.core.integrations import (
     IntegrationType,
     IntegrationResponse,
 )
-from app.core.cache import CacheFlowService
+from app.core.cache import RiftBoundCacheService
 
 
 @pytest.fixture
 def mock_cache_service():
     """Create a mock cache service."""
-    cache = MagicMock(spec=CacheFlowService)
+    cache = MagicMock(spec=RiftBoundCacheService)
     cache.get = AsyncMock(return_value=None)
     cache.put = AsyncMock()
     return cache

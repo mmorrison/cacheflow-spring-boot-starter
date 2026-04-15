@@ -24,22 +24,15 @@ class SearchQuery(BaseModel):
     page: int = Field(1, ge=1, description="Page number")
     per_page: int = Field(20, ge=1, le=100, description="Results per page")
 
-class SearchResult(BaseModel):
-    id: str
-    title: str
-    content: str
-    summary: Optional[str]
-    url: Optional[str]
-    content_type: str
-    source_id: str
-    author: Optional[str]
-    published_at: Optional[str]
-    tags: List[str]
-    score: float
-    highlights: Optional[Dict[str, Any]]
+from app.schemas.content import ContentResponse
+
+class SearchResult(ContentResponse):
+    highlights: Optional[Dict[str, Any]] = None
+    es_score: Optional[float] = Field(None, description="Score from Elasticsearch")
 
 class SearchResponse(BaseModel):
     results: List[SearchResult]
+    items: List[SearchResult] = Field(default_factory=list, description="Alias for results for iOS compatibility")
     total: int
     page: int
     per_page: int
@@ -47,3 +40,10 @@ class SearchResponse(BaseModel):
     query: str
     filters: Optional[SearchFilters]
     sort_order: SearchSortOrder
+
+    def __init__(self, **data):
+        if "results" in data and "items" not in data:
+            data["items"] = data["results"]
+        elif "items" in data and "results" not in data:
+            data["results"] = data["items"]
+        super().__init__(**data)

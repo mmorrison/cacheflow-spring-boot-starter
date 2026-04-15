@@ -13,7 +13,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models.content import Source, ContentItem
 from app.schemas.content import ContentResponse, ContentCategory
-from app.core.cache import CacheFlowService
+from app.core.cache import RiftBoundCacheService
 from app.core.curation import curation_service
 
 
@@ -23,7 +23,7 @@ class ContentService:
     Provides high-performance access to content data with multi-layer caching.
     """
 
-    def __init__(self, cache_service: CacheFlowService):
+    def __init__(self, cache_service: RiftBoundCacheService):
         self.cache_service = cache_service
         self.cache_ttl = 300  # 5 minutes default TTL
         self.cache_tags = {"content", "api"}
@@ -308,7 +308,7 @@ class SourceService:
     Enhanced source management service with caching and async operations.
     """
 
-    def __init__(self, cache_service: CacheFlowService):
+    def __init__(self, cache_service: RiftBoundCacheService):
         self.cache_service = cache_service
         self.cache_ttl = 600  # 10 minutes default TTL for sources
 
@@ -442,7 +442,7 @@ class AnalyticsService:
     Analytics service for tracking content performance and user engagement.
     """
 
-    def __init__(self, cache_service: CacheFlowService):
+    def __init__(self, cache_service: RiftBoundCacheService):
         self.cache_service = cache_service
 
     async def get_content_analytics(

@@ -7,11 +7,11 @@ import asyncio
 import time
 from unittest.mock import Mock, patch
 
-from app.core.cache import CacheFlowService, CacheFlowProperties, StorageType
-from app.core.cache_config import create_cache_properties, CacheSettings
+from app.core.cache import RiftBoundCacheService, RiftBoundCacheProperties, StorageType
+from app.core.cache_config import create_riftbound_cache_properties, CacheSettings
 
 
-class TestCacheFlowService:
+class TestRiftBoundCacheService:
     @pytest.fixture
     def cache_settings(self):
         return CacheSettings(
@@ -25,11 +25,11 @@ class TestCacheFlowService:
 
     @pytest.fixture
     def cache_properties(self, cache_settings):
-        return create_cache_properties(cache_settings)
+        return create_riftbound_cache_properties(cache_settings)
 
     @pytest.fixture
     def cache_service(self, cache_properties):
-        return CacheFlowService(properties=cache_properties)
+        return RiftBoundCacheService(properties=cache_properties)
 
     def test_cache_initialization(self, cache_service):
         assert cache_service is not None
@@ -230,7 +230,7 @@ class TestCacheConfiguration:
             redis_port=6380,
         )
 
-        properties = create_cache_properties(settings)
+        properties = create_riftbound_cache_properties(settings)
 
         assert properties.enabled is True
         assert properties.default_ttl == 300
@@ -249,7 +249,7 @@ class TestCacheConfiguration:
             redis_port=6379,
         )
 
-        properties = create_cache_properties(settings)
+        properties = create_riftbound_cache_properties(settings)
 
         # Test that Redis properties are set correctly
         assert properties.storage == StorageType.REDIS

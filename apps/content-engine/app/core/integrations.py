@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from enum import Enum
 import httpx
 
-from app.core.cache import CacheFlowService
+from app.core.cache import RiftBoundCacheService
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +61,7 @@ class IntegrationService:
     Service for managing third-party API integrations with async support and caching.
     """
 
-    def __init__(self, cache_service: CacheFlowService):
+    def __init__(self, cache_service: RiftBoundCacheService):
         self.cache_service = cache_service
         self.integrations: Dict[str, IntegrationConfig] = {}
         self.http_client: Optional[httpx.AsyncClient] = None
